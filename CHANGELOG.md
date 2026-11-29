@@ -5,6 +5,12 @@ creyó que ayudaría. Los cambios a los contratos del README también se anotan 
 
 ## Sin publicar
 
+- **Release automático desde D2** (`release.py --auto`, `elegir_ganador`): lee la tabla sin trampa y publica
+  el modelo con mejor promedio de débiles SOLO si lo sube contra la referencia (v0.3.0, `B_l14_semillas_u`)
+  sin bajar su F1 macro; si ninguno cumple, no hace nada. El `LEEME.md` lleva la tabla sin trampa como
+  justificación. `D2_especialistas` (+ `_kaggle`) lo corre en el paso 4 con `TAG = "v0.4.0"`: si hay release,
+  sube todo a `release-v0.4.0` (un solo Pull Request); si no, a `D2-especialistas`. La etiqueta sigue siendo
+  a mano después de fusionar (celda final). Pruebas en `tests/test_release.py`.
 - **Géneros débiles · D3, paro temprano configurable** (`entrenamiento.criterio` en el `.yaml`):
   `f1_05` (F1 macro a umbral 0.5, el de siempre y el valor por defecto: los `.pt` y `.yaml` de antes dan lo
   mismo), `map` (mAP macro) y `map_debiles` (AP promedio de los 4 débiles). Recetas `D3_l14_map*` y

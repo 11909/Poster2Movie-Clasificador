@@ -103,7 +103,7 @@ La lógica vive en `clasificador/*.py`; el notebook solo la corre.
 | `D1_semillas_umbrales_kaggle` | débiles | Lo mismo en Kaggle (botón en `D1_semillas_umbrales`); baja y sube al Drive del equipo con rclone | secreto `RCLONE_DRIVE_TOKEN` en Kaggle | no |
 | `D3_paro_map` (+ `_kaggle`) | débiles · D3 | Receta de v0.3.0 con paro temprano por mAP y por AP de los débiles (3 semillas c/u), ensamble, umbrales y tabla sin trampa; opcional: entrena los especialistas de D2 | `B_l14_*` de D1 | no |
 | `D4_destilacion` (+ `_kaggle`) | débiles · D4 | Vectores de la sinopsis, maestro (cartel + sinopsis), sus probabilidades fuera de pliegue y alumnos (solo cartel) que aprenden de él; tabla sin trampa | `B_l14_*` de D1 | paso 1 |
-| `D2_especialistas` (+ `_kaggle`) | débiles · D2 | Especialistas con negativos difíciles; elige la mejor base sin trampa (v0.3.0, D3, D4), les mezcla los especialistas y arma la tabla final | D3 y D4 (opcional) | no |
+| `D2_especialistas` (+ `_kaggle`) | débiles · D2 | Especialistas con negativos difíciles; elige la mejor base sin trampa (v0.3.0, D3, D4), les mezcla los especialistas, arma la tabla final y, si el mejor sube los débiles sin bajar el F1 macro de v0.3.0, prepara solo el release `v0.4.0` (rama `release-v0.4.0`) | D3 y D4 (opcional) | no |
 
 Todos empiezan con la misma celda de preparación y terminan con la misma celda para **subir a la
 rama de la idea** (nunca a `main`). En Colab el repo se borra al cerrar: suban `resultados/` antes.
@@ -177,6 +177,7 @@ Todos se corren desde la raíz del repo (en Colab, con `!` al inicio).
 | --- | --- |
 | `git checkout -b release-v0.2.0` | Rama del release |
 | `python -m clasificador.release v0.2.0 <nombre> --notas "..."` | Mide val y test y arma `releases/v0.2.0/` (`.pt`, métricas, receta, `LEEME.md`) |
+| `python -m clasificador.release v0.4.0 --auto --referencia B_l14_semillas_u` | Lee `resultados/comparacion_sin_trampa.csv` y publica el mejor modelo solo si sube el promedio de los débiles sin bajar el F1 macro de la referencia; si no, no hace nada |
 | `git tag v0.2.0 && git push origin v0.2.0` | Después de fusionar el PR, en `main`: GitHub Actions publica el release |
 
 **Usar el modelo (Python)**
