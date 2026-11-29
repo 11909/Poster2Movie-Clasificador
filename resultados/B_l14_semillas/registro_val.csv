@@ -1,0 +1,2 @@
+fecha,nombre,pareja,split,F1_macro,F1_micro,mAP,F1_Mystery,F1_History,F1_Fantasy,F1_Crime,vectores,commit
+2026-11-29T03:09:29+00:00,B_l14_semillas,C,val,0.6221,0.6593,0.6435,0.3650,0.4684,0.4966,0.4825,clip_l14__centro,d74190d
