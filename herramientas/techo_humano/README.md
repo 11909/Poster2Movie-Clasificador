@@ -9,7 +9,11 @@ No necesita API keys: los carteles salen del dataset compacto (`base-*.parquet` 
 
 ## 1. Preparar el paquete (quien coordina)
 
-En un lugar con acceso al dataset (la carpeta de `P2M_DATOS`, en Colab o con Drive sincronizado):
+**Sin tener el dataset descargado:** usa el notebook `notebooks/techo_humano_paquete.ipynb` (Colab) o
+`techo_humano_paquete_kaggle.ipynb` (Kaggle). Lee el dataset del Drive compartido, guarda el paquete en
+`poster2movie_clasificador/techo_humano/<VERSION>/` y también tiene la celda de evaluación.
+
+A mano, en un lugar con acceso al dataset (la carpeta de `P2M_DATOS`):
 
 ```bash
 pip install pyarrow pillow
