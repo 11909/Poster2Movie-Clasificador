@@ -3,6 +3,17 @@
     {"tipo": "bce"}                            BCE con pos_weight = negativos/positivos por género (la base)
     {"tipo": "focal", "gamma": 2}              Focal Loss (idea 4)
     {"tipo": "focal", "gamma": 2, "pos_weight": false}   Focal Loss sin el peso de positivos
+    {"tipo": "destilacion", "maestro": "D4_maestro", "peso": 0.5,
+     "base": {"tipo": "focal", "gamma": 2, "pos_weight": false}}    destilación (idea D4)
+
+Destilación (idea D4): el alumno (solo cartel) aprende de las etiquetas Y de las probabilidades de
+un maestro que además leyó la sinopsis (`clasificador/destilacion.py`):
+
+    pérdida = (1 - peso) · base(logits, etiquetas) + peso · base(logits, probabilidades del maestro)
+
+La misma pérdida `base` (BCE o focal) acepta objetivos "suaves" (0.3 en vez de 0/1). Las
+probabilidades del maestro viajan pegadas a las etiquetas: el objetivo de cada película tiene
+34 columnas (17 etiquetas + 17 probabilidades), las arma `destilacion.objetivos`.
 
 Focal Loss (Lin et al., 2017), por cada par (película, género) con p = sigmoide(logit):
 
@@ -28,7 +39,8 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-CLAVES = {"bce": {"tipo"}, "focal": {"tipo", "gamma", "pos_weight"}}
+CLAVES = {"bce": {"tipo"}, "focal": {"tipo", "gamma", "pos_weight"},
+          "destilacion": {"tipo", "maestro", "peso", "base"}}
 GAMMA_POR_DEFECTO = 2.0
 
 
@@ -61,6 +73,26 @@ class FocalLoss(torch.nn.Module):
         return f"gamma={self.gamma}, pos_weight={'sí' if self.pos_weight is not None else 'no'}"
 
 
+class Destilacion(torch.nn.Module):
+    """(1 - peso) · base(logits, etiquetas) + peso · base(logits, probabilidades del maestro).
+    `objetivo` trae 2 × 17 columnas: primero las etiquetas, luego las del maestro."""
+
+    def __init__(self, base: torch.nn.Module, peso: float):
+        super().__init__()
+        self.base, self.peso = base, float(peso)
+
+    def forward(self, logits: torch.Tensor, objetivo: torch.Tensor) -> torch.Tensor:
+        n = logits.shape[1]
+        if objetivo.shape[1] != 2 * n:
+            raise ValueError("La destilación necesita etiquetas + probabilidades del maestro "
+                             "(usa destilacion.objetivos; ¿falta el maestro en el .yaml?).")
+        return ((1 - self.peso) * self.base(logits, objetivo[:, :n])
+                + self.peso * self.base(logits, objetivo[:, n:]))
+
+    def extra_repr(self) -> str:
+        return f"peso={self.peso}"
+
+
 def construir_perdida(config: dict | None, y_train: np.ndarray) -> torch.nn.Module:
     config = config or {"tipo": "bce"}
     tipo = config["tipo"]
@@ -69,6 +101,17 @@ def construir_perdida(config: dict | None, y_train: np.ndarray) -> torch.nn.Modu
     sobran = set(config) - CLAVES[tipo]
     if sobran:
         raise ValueError(f"Claves que la pérdida '{tipo}' no conoce: {sorted(sobran)}")
+
+    if tipo == "destilacion":
+        peso = config.get("peso", 0.5)
+        if isinstance(peso, bool) or not isinstance(peso, (int, float)) or not 0 <= peso <= 1:
+            raise ValueError(f"peso de la destilación debe estar en [0, 1], no {peso!r}.")
+        if not config.get("maestro"):
+            raise ValueError("La destilación necesita 'maestro': el experimento que leyó la sinopsis.")
+        base = config.get("base") or {"tipo": "bce"}
+        if base.get("tipo") == "destilacion":
+            raise ValueError("La base de la destilación no puede ser otra destilación.")
+        return Destilacion(construir_perdida(base, y_train), peso)
 
     positivos = y_train.sum(axis=0)
     # Sin este peso el modelo aprende a decir "no" a Western siempre y acierta el 99 %.

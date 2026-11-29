@@ -54,8 +54,10 @@ def probabilidades_split(guardado: dict, split: str) -> tuple[np.ndarray, np.nda
     Sirve para un .pt normal (contrato 2) y para uno combinado (contrato 4)."""
     if es_combinado(guardado):
         xs, y, _ = cargar_split_por_archivo(split, guardado["vectores"])
-        cabezas = combinado.cargar_cabezas(guardado, {v: x.shape[1] for v, x in xs.items()})
-        return combinado.probabilidades(guardado, cabezas, combinado.cargar_etapa2(guardado), xs), y
+        dims = {v: x.shape[1] for v, x in xs.items()}
+        cabezas = combinado.cargar_cabezas(guardado, dims)
+        return combinado.probabilidades(guardado, cabezas, combinado.cargar_etapa2(guardado), xs,
+                                        combinado.cargar_especialistas(guardado, dims)), y
     x, y, _ = cargar_split(split, guardado.get("vectores") or ["clip_b32__centro"])
     cabeza = cargar_cabeza(guardado, x.shape[1])
     with torch.no_grad():

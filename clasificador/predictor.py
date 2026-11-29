@@ -52,12 +52,14 @@ class Clasificador:
         self.umbrales = np.asarray(self.guardado["umbrales"])
         # un codificador por archivo de vectores, compartido entre miembros
         self.codificadores = {v: crear_codificador(v) for v in self.guardado["vectores"]}
-        self.cabezas = combinado.cargar_cabezas(self.guardado, {v: c.dim for v, c in self.codificadores.items()})
+        dims = {v: c.dim for v, c in self.codificadores.items()}
+        self.cabezas = combinado.cargar_cabezas(self.guardado, dims)
         self.etapa2 = combinado.cargar_etapa2(self.guardado)
+        self.especialistas = combinado.cargar_especialistas(self.guardado, dims)  # idea D2 ([] si no hay)
 
     def probabilidades(self, imagenes) -> np.ndarray:
         vectores = {v: c.codificar(imagenes) for v, c in self.codificadores.items()}
-        return combinado.probabilidades(self.guardado, self.cabezas, self.etapa2, vectores)
+        return combinado.probabilidades(self.guardado, self.cabezas, self.etapa2, vectores, self.especialistas)
 
     def predecir(self, imagen) -> dict:
         prob = self.probabilidades([imagen])[0]

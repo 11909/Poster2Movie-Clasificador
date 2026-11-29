@@ -1,0 +1,11 @@
+# Idea D4, el MAESTRO: ve el cartel Y la sinopsis (vectores de clasificador/sinopsis.py).
+# Nunca va a la demo (no tiene sinopsis): solo enseña al alumno. Misma cabeza y pérdida que v0.2.0.
+nombre: D4_maestro
+pareja: D
+descripcion: "D4 maestro: CLIP L/14 del cartel + all-mpnet-base-v2 de título, tagline y sinopsis."
+vectores:
+  - clip_l14__centro
+  - texto_mpnet__sinopsis
+cabeza: {tipo: mlp, ocultas: [512, 256], activacion: gelu, layernorm: true, dropout: 0.5}
+perdida: {tipo: focal, gamma: 2, pos_weight: false}
+entrenamiento: {tasa: 0.0003, weight_decay: 0.001, semilla: 42}

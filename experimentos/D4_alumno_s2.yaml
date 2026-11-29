@@ -1,0 +1,11 @@
+# Idea D4, el ALUMNO: solo ve el cartel (como la demo). Aprende mitad de las etiquetas y mitad de
+# las probabilidades fuera de pliegue del maestro (cartel + sinopsis). Misma cabeza que v0.2.0.
+# Paro temprano: f1_05 (como v0.2.0). Tres semillas, para ensamblarlas.
+nombre: D4_alumno_s2
+pareja: D
+descripcion: "D4 alumno: receta de B_l14_combinado_sinpw + destilación de D4_maestro (peso 0.5), paro f1_05 (semilla 2)."
+vectores:
+  - clip_l14__centro
+cabeza: {tipo: mlp, ocultas: [512, 256], activacion: gelu, layernorm: true, dropout: 0.5}
+perdida: {tipo: destilacion, maestro: D4_maestro, peso: 0.5, base: {tipo: focal, gamma: 2, pos_weight: false}}
+entrenamiento: {tasa: 0.0003, weight_decay: 0.001, semilla: 2, criterio: f1_05}

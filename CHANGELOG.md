@@ -5,6 +5,26 @@ creyó que ayudaría. Los cambios a los contratos del README también se anotan 
 
 ## Sin publicar
 
+- **Géneros débiles · D3, paro temprano configurable** (`entrenamiento.criterio` en el `.yaml`):
+  `f1_05` (F1 macro a umbral 0.5, el de siempre y el valor por defecto: los `.pt` y `.yaml` de antes dan lo
+  mismo), `map` (mAP macro) y `map_debiles` (AP promedio de los 4 débiles). Recetas `D3_l14_map*` y
+  `D3_l14_mapdeb*` (la de v0.3.0 con cada criterio, 3 semillas). Notebook `D3_paro_map` (+ `_kaggle`).
+- **Géneros débiles · D4, destilación con la sinopsis** (`sinopsis.py`, `destilacion.py`, pérdida
+  `destilacion` en `perdidas.py`). Un maestro ve cartel + sinopsis (`texto_mpnet__sinopsis`,
+  all-mpnet-base-v2); el alumno solo ve el cartel y aprende de las etiquetas y de las probabilidades fuera de
+  pliegue del maestro. `entrenar_cabeza` acepta objetivos con columnas de más (etiquetas + maestro); el
+  apilamiento y `umbrales` reentrenan a los alumnos igual. El predictor y `release` rechazan modelos con
+  vectores de texto. Recetas `D4_maestro`, `D4_alumno*`. Notebook `D4_destilacion` (+ `_kaggle`).
+- **Géneros débiles · D2, especialistas con negativos difíciles** (`especialistas.py`): cabezas binarias por
+  género débil (3 semillas) que pesan más los negativos con los que se confunde (Misterio contra Thriller,
+  Crimen, Terror; etc.). `entrenar` (con caché; no depende del modelo general) y `armar` (mezcla con un
+  modelo general o el mejor de varios candidatos sin trampa; `alfa` elegido en train fuera de pliegue).
+  Contrato 4: clave opcional `especialistas` en `combinado.py` (evaluar, predictor y `umbrales` la usan).
+  Notebook `D2_especialistas` (+ `_kaggle`).
+- `umbrales --comparar m1 m2 ...`: tabla sin trampa entre modelos (todos con los mismos umbrales), en
+  `resultados/comparacion_sin_trampa.csv`. La caché de predicciones fuera de pliegue guarda una huella de la
+  receta y se recalcula si la receta cambió.
+
 - **Géneros débiles · ensamble de semillas y umbrales estables** (`clasificador/umbrales.py`,
   `notebooks/D1_semillas_umbrales.ipynb`). En `v0.2.0` Misterio cae de 0.383 (val) a 0.306 (test) e
   Historia de 0.460 a 0.359: se publicó la semilla con mejor Misterio en val y los umbrales se calibran y

@@ -101,6 +101,9 @@ La lógica vive en `clasificador/*.py`; el notebook solo la corre.
 | `C_release_kaggle` | C | Lo mismo en Kaggle (botón en `C_release`); baja del Drive con rclone el `.pt` y sus vectores | secreto `RCLONE_DRIVE_TOKEN` en Kaggle | no |
 | `D1_semillas_umbrales` | débiles | Ensamble de las 3 semillas de `v0.2.0` y umbrales con train fuera de pliegue / suavizados, comparados sin trampa | modelos y predicciones de las semillas | no |
 | `D1_semillas_umbrales_kaggle` | débiles | Lo mismo en Kaggle (botón en `D1_semillas_umbrales`); baja y sube al Drive del equipo con rclone | secreto `RCLONE_DRIVE_TOKEN` en Kaggle | no |
+| `D3_paro_map` (+ `_kaggle`) | débiles · D3 | Receta de v0.3.0 con paro temprano por mAP y por AP de los débiles (3 semillas c/u), ensamble, umbrales y tabla sin trampa; opcional: entrena los especialistas de D2 | `B_l14_*` de D1 | no |
+| `D4_destilacion` (+ `_kaggle`) | débiles · D4 | Vectores de la sinopsis, maestro (cartel + sinopsis), sus probabilidades fuera de pliegue y alumnos (solo cartel) que aprenden de él; tabla sin trampa | `B_l14_*` de D1 | paso 1 |
+| `D2_especialistas` (+ `_kaggle`) | débiles · D2 | Especialistas con negativos difíciles; elige la mejor base sin trampa (v0.3.0, D3, D4), les mezcla los especialistas y arma la tabla final | D3 y D4 (opcional) | no |
 
 Todos empiezan con la misma celda de preparación y terminan con la misma celda para **subir a la
 rama de la idea** (nunca a `main`). En Colab el repo se borra al cerrar: suban `resultados/` antes.
@@ -162,6 +165,11 @@ Todos se corren desde la raíz del repo (en Colab, con `!` al inicio).
 | `python -m clasificador.cierre` | El mejor experimento de cada codificador (miembros del modelo final) y los combinados contra la base |
 | `python -m clasificador.apilamiento <nombre> <miembro> ... [--pliegues 5] [--etapa2 lineal\|mlp] [--l2 0.001]` | Apilamiento → `modelos/<nombre>.pt`, `predicciones/<nombre>_oof.npz` y, si es lineal, `resultados/<nombre>/pesos_etapa2.csv` y `mapa_calor.png` |
 | `python -m clasificador.umbrales <modelo> [--guardar <nuevo> --fuente val\|oof\|oof+val --ventana 5]` | Compara estrategias de umbrales sin medir con umbrales que vieron val (`resultados/<modelo>/umbrales_estrategias.csv`); con `--guardar`, copia del modelo con los umbrales elegidos |
+| `python -m clasificador.umbrales --comparar <m1> <m2> ...` | Compara MODELOS sin trampa, todos con los mismos umbrales (`resultados/comparacion_sin_trampa.csv`) |
+| `python -m clasificador.especialistas entrenar [--generos Misterio Historia ...]` | D2: especialistas con negativos difíciles (con caché) → `modelos/especialistas/`, `predicciones/ESP_*` |
+| `python -m clasificador.especialistas armar <base\|auto> <nuevo> [--candidatos ...]` | D2: mezcla los especialistas con un modelo general (o el mejor de los candidatos) → `modelos/<nuevo>.pt` |
+| `python -m clasificador.sinopsis` | D4: vectores de título + tagline + sinopsis (`texto_mpnet__sinopsis`, solo para el maestro) |
+| `python -m clasificador.destilacion <maestro>` | D4: probabilidades fuera de pliegue del maestro, las que imita el alumno |
 
 **Publicar**
 
@@ -212,6 +220,9 @@ clasificador/
 ├── ensamble.py          C · promedio de probabilidades
 ├── cierre.py            C · un miembro por codificador para el modelo final
 ├── umbrales.py          umbrales con train fuera de pliegue / suavizados, y su comparación honesta
+├── especialistas.py     D2 · cabezas de un género con negativos difíciles, mezcladas con el modelo general
+├── sinopsis.py          D4 · vectores de la sinopsis (solo para el maestro)
+├── destilacion.py       D4 · probabilidades del maestro para el alumno
 ├── combinado.py         contrato 4: cómo se combinan (lo usan evaluar y predictor)
 ├── entrenar.py          contrato 2
 ├── evaluar.py           contrato 3

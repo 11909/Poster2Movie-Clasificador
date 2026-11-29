@@ -41,6 +41,14 @@ def preparar(tag: str, nombre: str, notas: str = "") -> None:
     if destino.exists():
         raise SystemExit(f"{destino} ya existe: un release no se reescribe, usa otro número.")
 
+    import torch
+
+    guardado = torch.load(rutas.ruta_modelo(nombre), map_location="cpu", weights_only=False)
+    texto = [v for v in guardado.get("vectores") or [] if v.startswith("texto_")]
+    if texto:
+        raise SystemExit(f"'{nombre}' usa vectores de sinopsis ({', '.join(texto)}): es un maestro (idea D4) "
+                         "y la demo solo tiene el cartel. Publica el alumno, no el maestro.")
+
     val = evaluar(nombre, "val")
     test = evaluar(nombre, "test", para_release=True)
 

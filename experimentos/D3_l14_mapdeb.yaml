@@ -1,0 +1,11 @@
+# Idea D3: la receta de v0.2.0/v0.3.0 (B_l14_combinado_sinpw) con OTRO criterio de paro temprano.
+# Antes la época se elegía con el F1 macro a umbral 0.5, que en géneros raros es casi al azar
+# (en el K-Fold las épocas iban de 23 a 59). Aquí: promedio del AP de los 4 débiles en val. Tres semillas, para ensamblarlas.
+nombre: D3_l14_mapdeb
+pareja: D
+descripcion: "D3: receta de B_l14_combinado_sinpw con paro temprano por map_debiles (semilla 42)."
+vectores:
+  - clip_l14__centro
+cabeza: {tipo: mlp, ocultas: [512, 256], activacion: gelu, layernorm: true, dropout: 0.5}
+perdida: {tipo: focal, gamma: 2, pos_weight: false}
+entrenamiento: {tasa: 0.0003, weight_decay: 0.001, semilla: 42, criterio: map_debiles}

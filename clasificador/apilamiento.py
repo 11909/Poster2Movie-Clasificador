@@ -39,6 +39,7 @@ from sklearn.metrics import f1_score
 from clasificador import combinado, rutas
 from clasificador.cabezas import construir_cabeza
 from clasificador.datos import GENEROS, aplicar_umbrales, calibrar_umbrales, cargar_split
+from clasificador.destilacion import objetivos
 from clasificador.entrenar import commit_actual, entrenar_cabeza
 from p2m import config, datos
 
@@ -107,8 +108,9 @@ def fuera_de_pliegue(experimento: dict, x: np.ndarray, y: np.ndarray, pliegue: n
         cabeza, mejor, epoca = entrenar_cabeza(experimento, x[~fuera], y[~fuera], x_val, y_val)
         with torch.no_grad():
             oof[fuera] = torch.sigmoid(cabeza(torch.tensor(x[fuera]))).numpy()
+        criterio = experimento["entrenamiento"].get("criterio", "f1_05")
         print(f"  pliegue {p}: entrena {int((~fuera).sum())}, predice {int(fuera.sum())} "
-              f"(época {epoca}, F1 macro val 0.5 = {mejor:.4f})")
+              f"(época {epoca}, {criterio} en val = {mejor:.4f})")
     assert not np.isnan(oof).any()
     return oof
 
@@ -136,7 +138,9 @@ def predicciones_train(miembros: dict[str, dict], k: int, semilla: int):
             raise ValueError("Los miembros no coinciden en las etiquetas de train.")
         y = y_m
         print(f"{nombre}: predicciones fuera de pliegue")
-        oof[nombre] = fuera_de_pliegue(miembros[nombre]["experimento"], x, y, pliegue, x_val, y_val)
+        experimento = miembros[nombre]["experimento"]
+        y_objetivo = objetivos(experimento, ids, y)  # idea D4: + probabilidades del maestro
+        oof[nombre] = fuera_de_pliegue(experimento, x, y_objetivo, pliegue, x_val, y_val)
     return ids, y, pliegue, oof
 
 

@@ -248,6 +248,9 @@ def crear_codificador(nombre_vectores: str) -> Codificador:
     """`clip_b32__centro` -> el codificador que produce esos vectores."""
     codificador, _, variante = nombre_vectores.partition("__")
     variante = variante or "centro"
+    if codificador.startswith("texto_"):
+        raise ValueError(f"'{nombre_vectores}' son vectores de la SINOPSIS (maestro de la idea D4): la demo "
+                         "solo tiene el cartel. Un modelo para la demo no puede usarlos.")
     pendiente(codificador, variante)
     if codificador.startswith("clip_"):
         if variante == "zeroshot":

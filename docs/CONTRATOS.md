@@ -32,7 +32,7 @@ Un `.yaml` en `experimentos/`:
 
 ```yaml
 nombre: B_focal_g2      # = nombre del archivo
-pareja: B               # A, B, C o base
+pareja: B               # A, B, C, D o base
 descripcion: Focal Loss con gamma 2 sobre la base.
 vectores:               # uno o varios del contrato 1; varios se concatenan por id
   - clip_b32__centro
@@ -59,6 +59,11 @@ Claves conocidas (una clave que no está aquí da error):
 | `cabeza` | `mlp` | `ocultas` (lista de anchos), `dropout` (0 a <1, def. 0.2), `activacion` (`relu` \| `gelu`, def. `relu`), `layernorm` (`true` \| `false`, def. `false`; va entre la capa lineal y la activación) |
 | `perdida` | `bce` | `tipo` (con `pos_weight` = negativos/positivos por género) |
 | `perdida` | `focal` | `gamma` (≥ 0, def. 2; 0 = la BCE), `pos_weight` (`true` por defecto = α por género como en la BCE; `false` = α 1) |
+| `perdida` | `destilacion` | `maestro` (experimento que leyó la sinopsis; obligatorio), `peso` (0 a 1, def. 0.5: cuánto pesan las probabilidades del maestro), `base` (la pérdida que se aplica a las dos partes; def. `bce`). Idea D4: necesita `predicciones/<maestro>__oof5.npz` (`python -m clasificador.destilacion <maestro>`) |
+| `entrenamiento` | — | `epocas`, `tasa`, `paciencia`, `lote`, `weight_decay`, `semilla`, `criterio` (con qué se elige la época: `f1_05` = F1 macro a umbral 0.5, el de siempre y el valor por defecto; `map` = mAP macro; `map_debiles` = AP promedio de los 4 débiles. Idea D3) |
+
+Vectores `texto_*` (la sinopsis, idea D4) solo los puede usar un **maestro**: la demo no tiene sinopsis, así
+que el predictor y `release` rechazan un `.pt` que los use.
 
 Las pistas zero-shot (`clip_b32__zeroshot`, N × 17) son vectores del contrato 1 como cualquier otro:
 `vectores: [clip_b32__centro, clip_b32__zeroshot]` los concatena por id.
@@ -115,6 +120,12 @@ propios umbrales. Se arma con `clasificador.combinado.armar(...)` y se guarda co
   predice como un combinado de un miembro.
 - Un combinado se evalúa, compara y publica como cualquier experimento
   (`python -m clasificador.evaluar C_ensamble`).
+- **Especialistas (idea D2, clave opcional `especialistas`):** lista de cabezas de UN género
+  (`{"nombre", "genero", "vectores", "arquitectura", "capas": [state_dict por semilla], "alfa", "semillas"}`).
+  Después del promedio (y de la etapa 2) la probabilidad de ese género se mezcla:
+  `p[g] = (1 − alfa)·p[g] + alfa·promedio de sus semillas`. La arma `clasificador.especialistas armar`.
+  Un `.pt` sin la clave da exactamente lo mismo que antes. **Al integrar un release con especialistas en el
+  repo principal hay que llevar también el `combinado.py` nuevo.**
 - El predictor crea **un codificador por archivo de vectores**, compartido entre miembros, y un
   solo CLIP por modelo aunque lo usen varias variantes: revisen la memoria de la T4 (si no cabe,
   publiquen también una versión ligera).

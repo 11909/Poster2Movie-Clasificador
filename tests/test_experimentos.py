@@ -13,5 +13,5 @@ EXPERIMENTOS = sorted((RAIZ / "experimentos").glob("*.yaml"))
 @pytest.mark.parametrize("ruta", EXPERIMENTOS, ids=[r.stem for r in EXPERIMENTOS])
 def test_experimento_valido(ruta: Path):
     experimento = cargar_experimento(ruta)
-    assert experimento["pareja"] in {"A", "B", "C", "base"}
+    assert experimento["pareja"] in {"A", "B", "C", "D", "base"}
     assert all("__" in v for v in experimento["vectores"]), "vectores: <codificador>__<variante>"

@@ -19,6 +19,7 @@ con los mismos números.
     python -m clasificador.umbrales B_l14_semillas                       # solo compara estrategias
     python -m clasificador.umbrales B_l14_semillas --guardar B_l14_semillas_u --fuente oof+val --ventana 5
     python -m clasificador.evaluar B_l14_semillas_u
+    python -m clasificador.umbrales --comparar B_l14_semillas_u D3_l14_map_semillas_u   # entre modelos
 
 `modelo` puede ser un experimento normal o un ensamble (combinado sin etapa 2). Las predicciones
 fuera de pliegue de cada miembro se guardan en `<P2M_SALIDAS>/predicciones/<miembro>__oof<k>.npz`
@@ -92,19 +93,33 @@ def miembros_y_pesos(guardado: dict) -> tuple[list[str], np.ndarray]:
     return [(guardado.get("experimento") or {}).get("nombre", "")], np.ones(1)
 
 
+def huella_receta(experimento: dict) -> str:
+    """Huella corta de la receta (sin el nombre): si cambia, la caché fuera de pliegue ya no sirve."""
+    import hashlib
+    import json
+
+    receta = {k: v for k, v in experimento.items() if k not in ("nombre", "descripcion")}
+    return hashlib.sha1(json.dumps(receta, sort_keys=True, default=str).encode()).hexdigest()[:12]
+
+
 def oof_miembro(nombre: str, k: int = 5, semilla: int = 42) -> tuple[np.ndarray, np.ndarray]:
     """(ids de train, probabilidades fuera de pliegue n × 17) de un experimento normal, con caché."""
     from clasificador.apilamiento import cargar_miembro, predicciones_train
 
+    guardado = cargar_miembro(nombre)
+    huella = huella_receta(guardado["experimento"])
     cache = rutas.carpeta_predicciones() / f"{nombre}__oof{k}.npz"
     if cache.exists():
         g = np.load(cache)
-        if int(g["semilla"]) == semilla:
+        # las cachés de antes no guardan la receta: se aceptan (eran de la misma receta)
+        misma_receta = "receta" not in g.files or str(g["receta"]) == huella
+        if int(g["semilla"]) == semilla and misma_receta:
             print(f"{nombre}: predicciones fuera de pliegue de {cache.name} (caché)")
             return g["ids_train"].astype(np.int64), g["prob_train"].astype(np.float32)
-    ids, _, pliegue, oof = predicciones_train({nombre: cargar_miembro(nombre)}, k, semilla)
+        print(f"{nombre}: la caché {cache.name} es de otra receta o semilla: se recalcula.")
+    ids, _, pliegue, oof = predicciones_train({nombre: guardado}, k, semilla)
     cache.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(cache, ids_train=ids, pliegue=pliegue, prob_train=oof[nombre], semilla=semilla)
+    np.savez(cache, ids_train=ids, pliegue=pliegue, prob_train=oof[nombre], semilla=semilla, receta=huella)
     return ids, oof[nombre]
 
 
@@ -115,6 +130,10 @@ def oof_modelo(guardado: dict, k: int = 5, semilla: int = 42) -> tuple[np.ndarra
     nombres, pesos = miembros_y_pesos(guardado)
     ids, probs = alinear({n: oof_miembro(n, k, semilla) for n in nombres})
     prob = sum(p * w for p, w in zip(probs, pesos / pesos.sum()))
+    if guardado.get("especialistas"):  # idea D2: sus probabilidades fuera de pliegue ya están en caché
+        from clasificador.especialistas import mezclar_oof
+
+        prob = mezclar_oof(guardado, ids, prob, k)
     meta = datos.metadata("train").set_index("id")
     y = np.array([datos.vector_generos(list(meta.at[int(i), "generos"])) for i in ids], dtype=np.int64)
     return ids, y, prob.astype(np.float32)
@@ -186,6 +205,33 @@ def estimar(ids_val, y_val, p_val, estrategias: list[tuple[str, int]], y_oof=Non
 ESTRATEGIAS = [("val", 1), ("val", 5), ("oof", 1), ("oof", 5), ("oof+val", 1), ("oof+val", 5)]
 
 
+def comparar(nombres: list[str], fuente: str = "oof+val", ventana: int = 5, k: int = 5,
+             repeticiones: int = 10, guardar: bool = False) -> pd.DataFrame:
+    """Tabla justa ENTRE MODELOS: a todos se les calculan los umbrales igual (`fuente`, `ventana`)
+    y se miden en mitades de val que no se usaron para calcularlos. Los que no existen se saltan.
+    Con `guardar`, la tabla queda en `resultados/comparacion_sin_trampa.csv`."""
+    filas = []
+    for nombre in nombres:
+        if not rutas.ruta_modelo(nombre).exists():
+            print(f"(no existe {nombre}: se salta)")
+            continue
+        guardado = cargar_modelo(nombre)
+        ids_val, y_val, p_val = predicciones_val(guardado)
+        y_oof = p_oof = None
+        if fuente != "val":
+            _, y_oof, p_oof = oof_modelo(guardado, k)
+        fila = estimar(ids_val, y_val, p_val, [(fuente, ventana)], y_oof, p_oof, repeticiones)
+        filas.append(fila.rename(index={fila.index[0]: nombre}))
+    tabla = pd.concat(filas) if filas else pd.DataFrame()
+    tabla.index.name = f"modelo (umbrales {fuente}, ventana {ventana})"
+    if guardar and len(tabla):
+        print(f"\nSin trampa ({repeticiones} particiones de val en mitades por franquicia):")
+        print(tabla.to_string(float_format="{:.3f}".format))
+        rutas.RESULTADOS.mkdir(parents=True, exist_ok=True)
+        tabla.to_csv(rutas.RESULTADOS / "comparacion_sin_trampa.csv", float_format="%.4f")
+    return tabla
+
+
 # --------------------------------------------------------------------------- guardar
 
 def recalibrar(modelo: str, nuevo: str | None = None, fuente: str = "oof+val", ventana: int = 5,
@@ -222,7 +268,7 @@ def recalibrar(modelo: str, nuevo: str | None = None, fuente: str = "oof+val", v
     copia["umbrales"] = umbrales
     experimento = dict(guardado.get("experimento") or {})
     experimento.update({
-        "nombre": nuevo, "pareja": "C",
+        "nombre": nuevo, "pareja": "D",
         "descripcion": f"{modelo} con umbrales de '{fuente}' (ventana {ventana}).",
         "recalibrado_de": modelo, "umbrales": {"fuente": fuente, "ventana": ventana, "pliegues": k},
     })
@@ -238,12 +284,19 @@ def recalibrar(modelo: str, nuevo: str | None = None, fuente: str = "oof+val", v
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("modelo", help="experimento o ensamble (sin etapa 2), p. ej. B_l14_semillas")
+    parser.add_argument("modelo", nargs="?", help="experimento o ensamble, p. ej. B_l14_semillas")
     parser.add_argument("--guardar", metavar="NUEVO", default=None,
                         help="guarda una copia con los umbrales nuevos como modelos/NUEVO.pt")
+    parser.add_argument("--comparar", nargs="+", metavar="MODELO", default=None,
+                        help="en vez de comparar estrategias de un modelo, compara MODELOS con la misma estrategia")
     parser.add_argument("--fuente", choices=FUENTES, default="oof+val")
     parser.add_argument("--ventana", type=int, default=5, help="impar; 1 = sin suavizar")
     parser.add_argument("--pliegues", type=int, default=5)
     parser.add_argument("--repeticiones", type=int, default=10)
     args = parser.parse_args()
-    recalibrar(args.modelo, args.guardar, args.fuente, args.ventana, args.pliegues, repeticiones=args.repeticiones)
+    if args.comparar:
+        comparar(args.comparar, args.fuente, args.ventana, args.pliegues, args.repeticiones, guardar=True)
+    elif args.modelo:
+        recalibrar(args.modelo, args.guardar, args.fuente, args.ventana, args.pliegues, repeticiones=args.repeticiones)
+    else:
+        parser.error("Da un modelo, o --comparar MODELO MODELO ...")
