@@ -1,0 +1,32 @@
+{
+  "nombre": "D2_final",
+  "pareja": "D",
+  "split": "val",
+  "peliculas": 6086,
+  "vectores": [
+    "clip_l14__centro"
+  ],
+  "commit_modelo": "0139237",
+  "F1_macro": 0.6187675549977019,
+  "F1_micro": 0.658975105546659,
+  "F1_por_pelicula": 0.6607966411942751,
+  "mAP": 0.6480023720147895,
+  "acierto_exacto": 0.2264212947748932,
+  "F1_debiles": {
+    "Mystery": 0.36496350364963503,
+    "History": 0.4596774193548387,
+    "Fantasy": 0.4844124700239808,
+    "Crime": 0.49323131253678637
+  },
+  "trivial": {
+    "generos": [
+      "Drama",
+      "Comedy"
+    ],
+    "F1_macro": 0.06442121922335221,
+    "F1_micro": 0.3722870782685441,
+    "F1_por_pelicula": 0.3834197924980048,
+    "mAP": null,
+    "acierto_exacto": 0.03910614525139665
+  }
+}
