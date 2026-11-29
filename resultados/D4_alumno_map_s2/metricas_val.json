@@ -1,0 +1,32 @@
+{
+  "nombre": "D4_alumno_map_s2",
+  "pareja": "D",
+  "split": "val",
+  "peliculas": 6086,
+  "vectores": [
+    "clip_l14__centro"
+  ],
+  "commit_modelo": "ff01eba",
+  "F1_macro": 0.6206834906849609,
+  "F1_micro": 0.6639901862384298,
+  "F1_por_pelicula": 0.6636765979848464,
+  "mAP": 0.6425311538784928,
+  "acierto_exacto": 0.23184357541899442,
+  "F1_debiles": {
+    "Mystery": 0.3546666666666667,
+    "History": 0.47717842323651455,
+    "Fantasy": 0.48429319371727747,
+    "Crime": 0.48662420382165605
+  },
+  "trivial": {
+    "generos": [
+      "Drama",
+      "Comedy"
+    ],
+    "F1_macro": 0.06442121922335221,
+    "F1_micro": 0.3722870782685441,
+    "F1_por_pelicula": 0.3834197924980048,
+    "mAP": null,
+    "acierto_exacto": 0.03910614525139665
+  }
+}
