@@ -38,13 +38,14 @@ La muestra toma primero películas de test, luego de val y al final de train (co
 
 1. Quien coordina comparte con cada anotador, como **Editor**, la carpeta
    `techo_humano/<VERSION>/techo_humano_<VERSION>_compartida/` (trae el zip; **no** trae la clave).
-2. Cada anotador, en Drive → *Compartidos conmigo* → clic derecho en la carpeta → *Organizar* → *Agregar acceso
-   directo* → *Mi unidad*.
-3. Abre `notebooks/techo_humano_etiquetar.ipynb` en Colab, escribe su `NOMBRE` y *Ejecutar todas*. Etiqueta con
-   botones dentro del notebook (`etiquetar_colab.py`); sus respuestas se guardan solas en la carpeta compartida.
+2. Cada anotador abre `notebooks/techo_humano_etiquetar.ipynb` en Colab, escribe su `NOMBRE` y *Ejecutar todas*.
+   El notebook se conecta solo a la carpeta (enlace en `CARPETA_DRIVE`, ya puesto el de `v1`) con la API de Drive:
+   no hace falta acceso directo. Etiqueta con botones dentro del notebook (`etiquetar_colab.py`) y sus respuestas se
+   suben solas a la carpeta después de cada cartel.
+3. Si se arma otra versión, hay que cambiar `CARPETA_DRIVE` en ese notebook.
 
-Hay versión Kaggle (`techo_humano_etiquetar_kaggle.ipynb`): baja el zip con un enlace público y al final hay que
-descargar el CSV.
+Hay versión Kaggle (`techo_humano_etiquetar_kaggle.ipynb`): baja los carteles con el enlace de la carpeta (que debe
+estar compartida con *Cualquier persona con el enlace*) y al final hay que descargar el CSV.
 
 ### Opción B — ventana de escritorio
 

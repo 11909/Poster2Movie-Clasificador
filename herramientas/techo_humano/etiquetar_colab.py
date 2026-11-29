@@ -31,7 +31,7 @@ def limpiar_nombre(nombre: str) -> str:
 
 
 class Etiquetador:
-    def __init__(self, paquete, nombre, carpeta_respuestas):
+    def __init__(self, paquete, nombre, carpeta_respuestas, al_guardar=None):
         self.paquete = Path(paquete)
         self.nombre = limpiar_nombre(nombre)
         if not self.nombre:
@@ -41,6 +41,7 @@ class Etiquetador:
         random.Random(f"orden-{self.nombre.lower()}").shuffle(self.muestra)  # igual que etiquetar.py
         Path(carpeta_respuestas).mkdir(parents=True, exist_ok=True)
         self.ruta = Path(carpeta_respuestas) / f"respuestas_{self.nombre}.csv"
+        self.al_guardar = al_guardar  # opcional: se llama con la ruta después de cada guardado (p. ej. subir a Drive)
         self.respuestas = self.cargar()
         self.i = next((k for k, m in enumerate(self.muestra) if m["codigo"] not in self.respuestas),
                       len(self.muestra) - 1)
@@ -63,6 +64,8 @@ class Etiquetador:
                 if m["codigo"] in self.respuestas:
                     escritor.writerow(self.respuestas[m["codigo"]])
         os.replace(temporal, self.ruta)
+        if self.al_guardar:
+            self.al_guardar(self.ruta)
 
     # ---------- interfaz ----------
     def armar(self):
@@ -171,7 +174,7 @@ class Etiquetador:
             f"Tus respuestas quedaron en <code>{self.ruta}</code>.")]
 
 
-def iniciar(paquete, nombre, carpeta_respuestas):
-    app = Etiquetador(paquete, nombre, carpeta_respuestas)
+def iniciar(paquete, nombre, carpeta_respuestas, al_guardar=None):
+    app = Etiquetador(paquete, nombre, carpeta_respuestas, al_guardar)
     display(app.vista)
     return app
