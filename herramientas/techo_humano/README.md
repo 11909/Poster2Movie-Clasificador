@@ -1,7 +1,7 @@
 # Techo humano en los géneros débiles
 
-Mide qué tan bien clasifica **una persona** los cuatro géneros débiles (Misterio, Crimen,
-Fantasía, Historia) viendo **solo el cartel**, igual que el modelo. Sirve para saber cuánto
+Mide qué tan bien clasifica **una persona** los 17 géneros viendo **solo el cartel**, igual que el
+modelo, con la muestra enriquecida en los cuatro débiles (Misterio, Crimen, Fantasía, Historia). Sirve para saber cuánto
 margen real le queda al clasificador.
 
 No necesita API keys: los carteles salen del dataset compacto (`base-*.parquet` y
@@ -63,8 +63,8 @@ carpeta compartida.
 Las dos opciones escriben el mismo CSV con el mismo orden de carteles por persona: se puede empezar en una y
 terminar en la otra.
 
-Escriben su nombre, leen las instrucciones y marcan por cartel: Misterio, Crimen, Fantasía,
-Historia, **Ninguno**, y aparte **Reconozco la película**. Atajos (solo escritorio): `1`–`4`, `0`, `R`, `Enter`, `←`.
+Escriben su nombre, leen las instrucciones y marcan por cartel **todos los géneros** que crean (de los 17, al menos
+uno) y aparte **Reconozco la película**. Atajos (solo escritorio): `Enter`, `←`, `Ctrl+R`.
 
 - Cada persona ve los carteles en un orden distinto.
 - El avance se guarda después de cada cartel en `respuestas_<nombre>.csv`: pueden cerrar y continuar.
@@ -79,8 +79,8 @@ python evaluar_humanos.py --clave techo_humano_v1/clave.csv respuestas_Ana.csv r
 
 Escribe en `resultados_techo_humano/`:
 
-- `f1_por_genero.csv`: precisión, recall, F1 e intervalo al 95 % (bootstrap) por anotador y género.
-- `f1_promedio.csv`: promedio de los 4 débiles por anotador.
+- `f1_por_genero.csv`: precisión, recall, F1 e intervalo al 95 % (bootstrap) por anotador y género (17).
+- `resumen.csv`: F1 macro (géneros con positivos en la muestra) y promedio de los 4 débiles por anotador.
 - `kappa.csv`: kappa de Cohen y % de acuerdo entre cada par de anotadores, por género.
 
 Además de cada persona reporta `consenso`: el género cuenta solo si **todos** lo marcaron.
@@ -96,8 +96,8 @@ test. Para comparar, se mide el modelo sobre los mismos carteles:
 python evaluar_humanos.py --clave clave.csv respuestas_*.csv --predicciones modelo.csv
 ```
 
-`modelo.csv` lleva `id` (o `codigo`) y una columna 0/1 por género débil (`Mystery, Crime, Fantasy,
-History`, o en español), ya con los umbrales aplicados. Usen predicciones que el modelo no haya
+`modelo.csv` lleva `id` (o `codigo`) y una columna 0/1 por género con el nombre en inglés (como
+`config.GENEROS`), ya con los umbrales aplicados; se evalúan los géneros que traiga. Usen predicciones que el modelo no haya
 visto al entrenar: val/test, o las fuera de pliegue para las películas de train.
 
 ## Cómo leer el resultado

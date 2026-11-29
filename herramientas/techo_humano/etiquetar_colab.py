@@ -3,11 +3,12 @@ Etiquetado a ciegas de carteles DENTRO de un notebook (Colab o Kaggle), con ipyw
 
 Es la misma tarea que `etiquetar.py` (la ventana de escritorio) y escribe el MISMO
 `respuestas_<nombre>.csv`, con el mismo orden de carteles por persona: se puede empezar en
-uno y terminar en el otro.
+uno y terminar en el otro. Se marcan los 17 géneros del clasificador (columnas con el nombre
+en inglés, igual que `config.GENEROS`).
 
 Uso, en una celda:
     import etiquetar_colab
-    etiquetar_colab.iniciar("/content/paquete", "Ana", "/content/drive/MyDrive/respuestas_techo_humano_v1")
+    etiquetar_colab.iniciar("/content/paquete", "Ana", "/content/respuestas")
 """
 
 import csv
@@ -21,9 +22,16 @@ from pathlib import Path
 import ipywidgets as w
 from IPython.display import display
 
-GENEROS = [("Misterio", "Mystery"), ("Crimen", "Crime"), ("Fantasia", "Fantasy"), ("Historia", "History")]
-COLUMNAS = ["codigo", "anotador", *[g for g, _ in GENEROS], "ninguno", "reconozco", "segundos", "fecha"]
-ACENTOS = {"Fantasia": "Fantasía"}
+# (columna en el CSV = nombre del clasificador, etiqueta en pantalla), en orden alfabético en español
+GENEROS = [
+    ("Action", "Acción"), ("Animation", "Animación"), ("Adventure", "Aventura"),
+    ("Science Fiction", "Ciencia ficción"), ("Comedy", "Comedia"), ("Crime", "Crimen"),
+    ("Documentary", "Documental"), ("Drama", "Drama"), ("Family", "Familia"), ("Fantasy", "Fantasía"),
+    ("War", "Guerra"), ("History", "Historia"), ("Mystery", "Misterio"), ("Romance", "Romance"),
+    ("Horror", "Terror"), ("Thriller", "Thriller"), ("Western", "Western"),
+]
+COLUMNAS = ["codigo", "anotador", *[g for g, _ in GENEROS], "reconozco", "segundos", "fecha"]
+POR_FILA = 3
 
 
 def limpiar_nombre(nombre: str) -> str:
@@ -58,7 +66,7 @@ class Etiquetador:
     def guardar(self):
         temporal = self.ruta.with_suffix(".tmp")
         with open(temporal, "w", newline="", encoding="utf-8") as f:
-            escritor = csv.DictWriter(f, fieldnames=COLUMNAS)
+            escritor = csv.DictWriter(f, fieldnames=COLUMNAS, extrasaction="ignore")
             escritor.writeheader()
             for m in self.muestra:
                 if m["codigo"] in self.respuestas:
@@ -69,30 +77,26 @@ class Etiquetador:
 
     # ---------- interfaz ----------
     def armar(self):
-        estilo = {"description_width": "initial"}
-        self.imagen = w.Image(format="jpg", layout=w.Layout(width="360px"))
+        self.imagen = w.Image(format="jpg", layout=w.Layout(width="340px"))
         self.progreso = w.HTML()
         self.generos = {}
-        for k, (es, en) in enumerate(GENEROS, 1):
-            b = w.ToggleButton(description=f"{ACENTOS.get(es, es)} ({en})", layout=w.Layout(width="230px"),
-                               style=estilo)
-            b.observe(self.marco_genero, "value")
-            self.generos[es] = b
-        self.ninguno = w.ToggleButton(description="Ninguno de los cuatro", layout=w.Layout(width="230px"))
-        self.ninguno.observe(self.marco_ninguno, "value")
+        for en, es in GENEROS:
+            b = w.ToggleButton(description=es, tooltip=en, layout=w.Layout(width="150px"))
+            b.observe(lambda _: setattr(self.aviso, "value", ""), "value")
+            self.generos[en] = b
+        botones = list(self.generos.values())
+        rejilla = w.VBox([w.HBox(botones[k:k + POR_FILA]) for k in range(0, len(botones), POR_FILA)])
         self.reconozco = w.Checkbox(description="Reconozco la película", indent=False)
-        self.b_ant = w.Button(description="← Anterior", layout=w.Layout(width="112px"))
-        self.b_sig = w.Button(description="Siguiente →", button_style="primary", layout=w.Layout(width="112px"))
+        self.b_ant = w.Button(description="← Anterior", layout=w.Layout(width="150px"))
+        self.b_sig = w.Button(description="Siguiente →", button_style="primary", layout=w.Layout(width="150px"))
         self.b_ant.on_click(lambda _: self.anterior())
         self.b_sig.on_click(lambda _: self.siguiente())
         self.aviso = w.HTML()
 
         panel = w.VBox([
             self.progreso,
-            w.HTML("<b>¿Qué géneros tiene esta película?</b>"),
-            *self.generos.values(),
-            w.HTML("<div style='height:6px'></div>"),
-            self.ninguno,
+            w.HTML("<b>¿Qué géneros tiene esta película?</b> (todos los que creas; al menos uno)"),
+            rejilla,
             w.HTML("<hr style='margin:8px 0'>"),
             self.reconozco,
             w.HBox([self.b_ant, self.b_sig]),
@@ -104,28 +108,16 @@ class Etiquetador:
         else:
             self.mostrar()
 
-    def marco_genero(self, cambio):
-        if cambio["new"]:
-            self.ninguno.value = False
-            self.aviso.value = ""
-
-    def marco_ninguno(self, cambio):
-        if cambio["new"]:
-            for b in self.generos.values():
-                b.value = False
-            self.aviso.value = ""
-
     def hay_seleccion(self):
-        return self.ninguno.value or any(b.value for b in self.generos.values())
+        return any(b.value for b in self.generos.values())
 
     # ---------- navegación ----------
     def mostrar(self):
         m = self.muestra[self.i]
         self.imagen.value = (self.paquete / m["archivo"]).read_bytes()
         previa = self.respuestas.get(m["codigo"], {})
-        for es, b in self.generos.items():
-            b.value = bool(int(previa.get(es, 0) or 0))
-        self.ninguno.value = bool(int(previa.get("ninguno", 0) or 0))
+        for en, b in self.generos.items():
+            b.value = bool(int(previa.get(en, 0) or 0))
         self.reconozco.value = bool(int(previa.get("reconozco", 0) or 0))
         self.progreso.value = (f"<h3 style='margin:0 0 8px'>Cartel {self.i + 1} de {len(self.muestra)}</h3>"
                                f"Respondidos: {len(self.respuestas)} · se guarda solo en "
@@ -136,14 +128,14 @@ class Etiquetador:
 
     def registrar(self):
         if not self.hay_seleccion():
-            self.aviso.value = "<span style='color:#b00'>Marca al menos un género o «Ninguno».</span>"
+            self.aviso.value = "<span style='color:#b00'>Marca al menos un género.</span>"
             return False
         m = self.muestra[self.i]
         previo = float(self.respuestas.get(m["codigo"], {}).get("segundos", 0) or 0)
         self.respuestas[m["codigo"]] = {
             "codigo": m["codigo"], "anotador": self.nombre,
-            **{es: int(b.value) for es, b in self.generos.items()},
-            "ninguno": int(self.ninguno.value), "reconozco": int(self.reconozco.value),
+            **{en: int(b.value) for en, b in self.generos.items()},
+            "reconozco": int(self.reconozco.value),
             "segundos": round(previo + time.monotonic() - self.inicio, 1),
             "fecha": datetime.now().isoformat(timespec="seconds"),
         }

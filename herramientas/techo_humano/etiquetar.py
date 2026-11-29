@@ -8,9 +8,8 @@ Solo necesita Python 3.9+ y Pillow (pip install pillow). tkinter viene con Pytho
 Las respuestas se guardan después de cada cartel en respuestas_<nombre>.csv,
 así que se puede cerrar y continuar después.
 
-Atajos de teclado:
-    1 Misterio · 2 Crimen · 3 Fantasía · 4 Historia · 0 Ninguno · R Reconozco la película
-    Enter = Siguiente · Flecha izquierda = Anterior
+Se marcan los 17 géneros del clasificador (columnas en inglés, igual que config.GENEROS).
+Atajos de teclado: Enter = Siguiente · Flecha izquierda = Anterior · Ctrl+R = Reconozco la película
 """
 
 import csv
@@ -30,26 +29,28 @@ except ImportError:
     sys.exit("Falta Pillow. Instálalo con:  pip install pillow")
 
 AQUI = Path(__file__).resolve().parent
-GENEROS = [("Misterio", "Mystery"), ("Crimen", "Crime"), ("Fantasia", "Fantasy"), ("Historia", "History")]
-COLUMNAS = ["codigo", "anotador", *[g for g, _ in GENEROS], "ninguno", "reconozco", "segundos", "fecha"]
+# (columna en el CSV = nombre del clasificador, etiqueta en pantalla), igual que etiquetar_colab.py
+GENEROS = [
+    ("Action", "Acción"), ("Animation", "Animación"), ("Adventure", "Aventura"),
+    ("Science Fiction", "Ciencia ficción"), ("Comedy", "Comedia"), ("Crime", "Crimen"),
+    ("Documentary", "Documental"), ("Drama", "Drama"), ("Family", "Familia"), ("Fantasy", "Fantasía"),
+    ("War", "Guerra"), ("History", "Historia"), ("Mystery", "Misterio"), ("Romance", "Romance"),
+    ("Horror", "Terror"), ("Thriller", "Thriller"), ("Western", "Western"),
+]
+COLUMNAS = ["codigo", "anotador", *[g for g, _ in GENEROS], "reconozco", "segundos", "fecha"]
 ALTO_MAX = 620
 
 INSTRUCCIONES = """\
 Vas a ver unos {n} carteles de películas, uno por uno.
 
-Para cada cartel marca cuáles de estos géneros crees que tiene la película,
-usando SOLO lo que ves en el cartel:
-
-    Misterio · Crimen · Fantasía · Historia
-
-• Puede tener varios a la vez, o ninguno (en ese caso marca "Ninguno").
-  Muchos carteles no son de ninguno de los cuatro: es normal.
+Para cada cartel marca TODOS los géneros que crees que tiene la película
+(de una lista de 17), usando SOLO lo que ves en el cartel. Al menos uno.
 • Si reconoces la película (sabes cuál es), marca "Reconozco la película"
   y aun así responde lo que te sugiere el cartel.
 • No busques nada en internet ni lo comentes con la otra persona.
 • No hay tiempo límite, pero no le pienses demasiado: tu primera impresión vale.
 
-Atajos: 1-4 géneros · 0 Ninguno · R Reconozco · Enter Siguiente · ← Anterior
+Atajos: Enter Siguiente · ← Anterior · Ctrl+R Reconozco
 Tu avance se guarda solo: puedes cerrar y continuar después.
 """
 
@@ -91,17 +92,16 @@ class App:
         tk.Label(panel, text="¿Qué géneros tiene esta película?", font=("Segoe UI", 11)).pack(anchor="w")
 
         self.vars = {}
-        for k, (es, en) in enumerate(GENEROS, 1):
+        rejilla = tk.Frame(panel)
+        rejilla.pack(anchor="w", pady=(4, 0))
+        for k, (en, es) in enumerate(GENEROS):
             v = tk.IntVar()
-            tk.Checkbutton(panel, text=f"[{k}] {es.replace('Fantasia', 'Fantasía')}  ({en})", variable=v,
-                           font=("Segoe UI", 11), command=self.marco_genero).pack(anchor="w", pady=2)
-            self.vars[es] = v
-        self.ninguno = tk.IntVar()
-        tk.Checkbutton(panel, text="[0] Ninguno de los cuatro", variable=self.ninguno,
-                       font=("Segoe UI", 11), command=self.marco_ninguno).pack(anchor="w", pady=(8, 2))
+            tk.Checkbutton(rejilla, text=es, variable=v, font=("Segoe UI", 11),
+                           command=lambda: self.aviso.config(text="")).grid(row=k // 3, column=k % 3, sticky="w", padx=(0, 14), pady=1)
+            self.vars[en] = v
         tk.Frame(panel, height=2, bg="#ccc").pack(fill="x", pady=10)
         self.reconozco = tk.IntVar()
-        tk.Checkbutton(panel, text="[R] Reconozco la película", variable=self.reconozco,
+        tk.Checkbutton(panel, text="Reconozco la película", variable=self.reconozco,
                        font=("Segoe UI", 11)).pack(anchor="w")
 
         botones = tk.Frame(panel, pady=16)
@@ -112,11 +112,8 @@ class App:
         self.aviso = tk.Label(panel, fg="#b00", font=("Segoe UI", 10))
         self.aviso.pack(anchor="w")
 
-        for k, (es, _) in enumerate(GENEROS, 1):
-            raiz.bind(str(k), lambda e, es=es: self.alternar(self.vars[es], self.marco_genero))
-        raiz.bind("0", lambda e: self.alternar(self.ninguno, self.marco_ninguno))
-        raiz.bind("<KeyPress-r>", lambda e: self.alternar(self.reconozco))
-        raiz.bind("<KeyPress-R>", lambda e: self.alternar(self.reconozco))
+        raiz.bind("<Control-r>", lambda e: self.alternar(self.reconozco))
+        raiz.bind("<Control-R>", lambda e: self.alternar(self.reconozco))
         raiz.bind("<Return>", lambda e: self.siguiente())
         raiz.bind("<Left>", lambda e: self.anterior())
         raiz.protocol("WM_DELETE_WINDOW", self.cerrar)
@@ -136,7 +133,7 @@ class App:
     def guardar(self):
         temporal = self.ruta.with_suffix(".tmp")
         with open(temporal, "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=COLUMNAS)
+            w = csv.DictWriter(f, fieldnames=COLUMNAS, extrasaction="ignore")
             w.writeheader()
             for m in self.muestra:  # en el orden en que se vieron
                 if m["codigo"] in self.respuestas:
@@ -150,17 +147,6 @@ class App:
         if despues:
             despues()
 
-    def marco_genero(self):
-        if any(v.get() for v in self.vars.values()):
-            self.ninguno.set(0)
-        self.aviso.config(text="")
-
-    def marco_ninguno(self):
-        if self.ninguno.get():
-            for v in self.vars.values():
-                v.set(0)
-        self.aviso.config(text="")
-
     # ---------- navegación ----------
     def mostrar(self):
         m = self.muestra[self.i]
@@ -171,9 +157,8 @@ class App:
         self.lienzo.config(image=self.foto, width=420, height=ALTO_MAX)
 
         previa = self.respuestas.get(m["codigo"], {})
-        for es, v in self.vars.items():
-            v.set(int(previa.get(es, 0) or 0))
-        self.ninguno.set(int(previa.get("ninguno", 0) or 0))
+        for en, v in self.vars.items():
+            v.set(int(previa.get(en, 0) or 0))
         self.reconozco.set(int(previa.get("reconozco", 0) or 0))
         hechos = len(self.respuestas)
         self.progreso.config(text=f"Cartel {self.i + 1} de {len(self.muestra)}   ·   respondidos: {hechos}")
@@ -182,15 +167,15 @@ class App:
         self.inicio = time.monotonic()
 
     def registrar(self) -> bool:
-        if not self.ninguno.get() and not any(v.get() for v in self.vars.values()):
-            self.aviso.config(text="Marca al menos un género o «Ninguno».")
+        if not any(v.get() for v in self.vars.values()):
+            self.aviso.config(text="Marca al menos un género.")
             return False
         m = self.muestra[self.i]
         previo = float(self.respuestas.get(m["codigo"], {}).get("segundos", 0) or 0)
         self.respuestas[m["codigo"]] = {
             "codigo": m["codigo"], "anotador": self.nombre,
-            **{es: v.get() for es, v in self.vars.items()},
-            "ninguno": self.ninguno.get(), "reconozco": self.reconozco.get(),
+            **{en: v.get() for en, v in self.vars.items()},
+            "reconozco": self.reconozco.get(),
             "segundos": round(previo + time.monotonic() - self.inicio, 1),
             "fecha": datetime.now().isoformat(timespec="seconds"),
         }
@@ -210,7 +195,7 @@ class App:
 
     def anterior(self):
         if self.i > 0:
-            if self.ninguno.get() or any(v.get() for v in self.vars.values()):
+            if any(v.get() for v in self.vars.values()):
                 self.registrar()  # no perder lo marcado en el cartel actual
             self.i -= 1
             self.mostrar()
