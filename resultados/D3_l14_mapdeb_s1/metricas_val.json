@@ -1,0 +1,32 @@
+{
+  "nombre": "D3_l14_mapdeb_s1",
+  "pareja": "D",
+  "split": "val",
+  "peliculas": 6086,
+  "vectores": [
+    "clip_l14__centro"
+  ],
+  "commit_modelo": "ff01eba",
+  "F1_macro": 0.620252489184882,
+  "F1_micro": 0.6601307189542484,
+  "F1_por_pelicula": 0.6605807363119227,
+  "mAP": 0.6420019754367708,
+  "acierto_exacto": 0.2298718370029576,
+  "F1_debiles": {
+    "Mystery": 0.3685220729366603,
+    "History": 0.46952595936794583,
+    "Fantasy": 0.49868073878627966,
+    "Crime": 0.4856115107913669
+  },
+  "trivial": {
+    "generos": [
+      "Drama",
+      "Comedy"
+    ],
+    "F1_macro": 0.06442121922335221,
+    "F1_micro": 0.3722870782685441,
+    "F1_por_pelicula": 0.3834197924980048,
+    "mAP": null,
+    "acierto_exacto": 0.03910614525139665
+  }
+}

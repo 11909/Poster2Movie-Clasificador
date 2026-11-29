@@ -1,0 +1,18 @@
+genero,genero_es,peliculas,precision,recall,F1,umbral
+Action,Acción,1134,0.6640,0.7337,0.6971,0.4300
+Adventure,Aventura,507,0.4544,0.5503,0.4978,0.3900
+Animation,Animación,482,0.9590,0.9212,0.9397,0.4100
+Comedy,Comedia,1857,0.7205,0.7566,0.7381,0.4500
+Crime,Crimen,700,0.4047,0.6214,0.4901,0.3900
+Documentary,Documental,280,0.5867,0.5679,0.5771,0.4500
+Drama,Drama,2783,0.6828,0.8336,0.7507,0.4500
+Family,Familia,489,0.6927,0.6176,0.6530,0.4500
+Fantasy,Fantasía,409,0.5449,0.4450,0.4899,0.4300
+History,Historia,233,0.4444,0.5322,0.4844,0.3600
+Horror,Terror,699,0.7683,0.7210,0.7439,0.4900
+Mystery,Misterio,380,0.2700,0.5237,0.3563,0.3400
+Romance,Romance,949,0.5133,0.6902,0.5888,0.3900
+Science Fiction,Ciencia ficción,514,0.7107,0.6693,0.6894,0.4200
+Thriller,Thriller,1100,0.5170,0.7318,0.6059,0.4200
+War,Guerra,163,0.5915,0.5153,0.5508,0.4000
+Western,Western,76,0.6627,0.7237,0.6918,0.3200
