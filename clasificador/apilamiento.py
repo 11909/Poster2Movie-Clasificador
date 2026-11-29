@@ -22,6 +22,11 @@ Pasos:
    corregir) y se detiene con la pérdida en val.
 4. En val se usan los miembros entrenados con TODO train (sus `.pt`), igual que en la demo. Los
    umbrales se calibran en val sobre la salida final.
+   Con `--paro train` (paso 1c del plan pesimista) la etapa 2 se detiene con la pérdida en un
+   pliegue de train que no usa para aprender, y val no se toca hasta los umbrales: así el modelo
+   apilado se puede comparar sin trampa con `umbrales --comparar ... --fuente val`.
+   Con `--cache` las predicciones fuera de pliegue salen de la caché de `umbrales`
+   (`predicciones/<miembro>__oof<k>.npz`): si ya existen, no se entrena ninguna etapa 1.
 5. Guarda el combinado `<P2M_SALIDAS>/modelos/<nombre>.pt`, las predicciones fuera de pliegue en
    `<P2M_SALIDAS>/predicciones/<nombre>_oof.npz` y, si la etapa 2 es lineal, su matriz 17 × 17 en
    `resultados/<nombre>/pesos_etapa2.csv` (filas: género corregido; columnas: probabilidad que
@@ -203,10 +208,27 @@ def entrenar_etapa2(p_train: np.ndarray, y_train: np.ndarray, p_val: np.ndarray,
 
 # --------------------------------------------------------------------------- todo junto
 
+def predicciones_train_cache(miembros: list[str], k: int, semilla: int):
+    """Como `predicciones_train`, pero con la caché fuera de pliegue de `umbrales.oof_miembro` (la
+    calcula y la guarda si falta). Mismos pliegues por franquicia (misma `k` y `semilla`)."""
+    from clasificador.ensamble import alinear
+    from clasificador.umbrales import oof_miembro
+
+    ids, probs = alinear({m: oof_miembro(m, k, semilla) for m in miembros})
+    meta = datos.metadata("train").set_index("id").loc[ids]
+    y = np.array([datos.vector_generos(list(g)) for g in meta["generos"]], dtype=np.int64)
+    pliegue = pliegues(meta.reset_index(), k, semilla).to_numpy()
+    return ids, y, pliegue, dict(zip(miembros, probs))
+
+
 def apilar(nombre: str, miembros: list[str], k: int = 5, pesos: list[float] | None = None,
-           arquitectura: dict | None = None, ajustes: dict | None = None) -> Path:
+           arquitectura: dict | None = None, ajustes: dict | None = None, paro: str = "val",
+           cache: bool = False) -> Path:
     """Predicciones fuera de pliegue de los miembros, entrena la etapa 2, calibra umbrales en
-    val y guarda el combinado `<P2M_SALIDAS>/modelos/<nombre>.pt` (contrato 4)."""
+    val y guarda el combinado `<P2M_SALIDAS>/modelos/<nombre>.pt` (contrato 4).
+
+    `paro`: con qué pérdida se detiene la etapa 2: "val" (como siempre) o "train" (el último pliegue
+    de train fuera de pliegue, que entonces no se usa para aprender; val queda limpio)."""
     from clasificador.evaluar import probabilidades_split
 
     if len(set(miembros)) != len(miembros):
@@ -215,6 +237,8 @@ def apilar(nombre: str, miembros: list[str], k: int = 5, pesos: list[float] | No
         raise ValueError("El modelo apilado no puede llamarse igual que uno de sus miembros.")
     if pesos is not None and len(pesos) != len(miembros):
         raise ValueError("Debe haber un peso por miembro.")
+    if paro not in ("val", "train"):
+        raise ValueError(f"paro debe ser 'val' o 'train', no {paro!r}.")
     arquitectura = arquitectura or {"tipo": "lineal"}
     a = {**ETAPA2_BASE, **(ajustes or {})}
 
@@ -225,7 +249,10 @@ def apilar(nombre: str, miembros: list[str], k: int = 5, pesos: list[float] | No
     w = w / w.sum()
 
     # 1-2. train: fuera de pliegue
-    ids, y_train, pliegue, oof = predicciones_train(guardados, k, a["semilla"])
+    if cache:
+        ids, y_train, pliegue, oof = predicciones_train_cache(miembros, k, a["semilla"])
+    else:
+        ids, y_train, pliegue, oof = predicciones_train(guardados, k, a["semilla"])
     p_train = sum(peso * oof[m] for m, peso in zip(miembros, w))
 
     # 4. val: los miembros con todo train, combinados exactamente como en la demo
@@ -233,7 +260,14 @@ def apilar(nombre: str, miembros: list[str], k: int = 5, pesos: list[float] | No
     p_val, y_val = probabilidades_split(sin_etapa2, "val")
 
     # 3. etapa 2
-    etapa2 = entrenar_etapa2(p_train, y_train, p_val, y_val, arquitectura, a)
+    if paro == "train":
+        aparte = pliegue == pliegue.max()   # un pliegue entero (franquicias completas) solo para detener
+        print(f"Etapa 2 aprende con {int((~aparte).sum())} películas de train y se detiene con "
+              f"{int(aparte.sum())} (val no se toca)")
+        etapa2 = entrenar_etapa2(p_train[~aparte], y_train[~aparte], p_train[aparte], y_train[aparte],
+                                 arquitectura, a)
+    else:
+        etapa2 = entrenar_etapa2(p_train, y_train, p_val, y_val, arquitectura, a)
     apilamiento = {"arquitectura": arquitectura, "capa": etapa2.state_dict(), "residual": True}
     con_etapa2 = combinado.armar(list(guardados.values()), np.full(len(GENEROS), 0.5), pesos=w.tolist(),
                                  apilamiento=apilamiento)
@@ -251,7 +285,7 @@ def apilar(nombre: str, miembros: list[str], k: int = 5, pesos: list[float] | No
     experimento = {
         "nombre": nombre, "pareja": "C",
         "descripcion": f"Idea 6: apilamiento ({arquitectura['tipo']}, residual) sobre {', '.join(miembros)}.",
-        "miembros": list(miembros), "pliegues": k, "etapa2": {"arquitectura": arquitectura, **a},
+        "miembros": list(miembros), "pliegues": k, "etapa2": {"arquitectura": arquitectura, **a, "paro": paro},
     }
     ruta = combinado.guardar(
         combinado.armar(list(guardados.values()), umbrales, pesos=w.tolist(), apilamiento=apilamiento,
@@ -312,10 +346,14 @@ if __name__ == "__main__":
     parser.add_argument("--ocultas", nargs="+", type=int, default=[64], help="solo con --etapa2 mlp")
     parser.add_argument("--l2", type=float, default=ETAPA2_BASE["l2"], help="regularización de la etapa 2")
     parser.add_argument("--semilla", type=int, default=ETAPA2_BASE["semilla"])
+    parser.add_argument("--paro", choices=["val", "train"], default="val",
+                        help="train: la etapa 2 se detiene con un pliegue de train y val queda limpio (comparable sin trampa)")
+    parser.add_argument("--cache", action="store_true",
+                        help="usar (o crear) la caché fuera de pliegue de umbrales: predicciones/<miembro>__oof<k>.npz")
     args = parser.parse_args()
     arquitectura = ({"tipo": "lineal"} if args.etapa2 == "lineal"
                     else {"tipo": "mlp", "ocultas": args.ocultas, "activacion": "gelu", "dropout": 0.1})
     apilar(args.nombre, args.miembros, args.pliegues, args.pesos, arquitectura,
-           {"l2": args.l2, "semilla": args.semilla})
+           {"l2": args.l2, "semilla": args.semilla}, paro=args.paro, cache=args.cache)
     if args.etapa2 == "lineal":
         print(f"Mapa de calor: {mapa_calor(args.nombre)}")

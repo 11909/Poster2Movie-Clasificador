@@ -104,6 +104,7 @@ La lógica vive en `clasificador/*.py`; el notebook solo la corre.
 | `D3_paro_map` (+ `_kaggle`) | débiles · D3 | Receta de v0.3.0 con paro temprano por mAP y por AP de los débiles (3 semillas c/u), ensamble, umbrales y tabla sin trampa; opcional: entrena los especialistas de D2 | `B_l14_*` de D1 | no |
 | `D4_destilacion` (+ `_kaggle`) | débiles · D4 | Vectores de la sinopsis, maestro (cartel + sinopsis), sus probabilidades fuera de pliegue y alumnos (solo cartel) que aprenden de él; tabla sin trampa | `B_l14_*` de D1 | paso 1 |
 | `D2_especialistas` (+ `_kaggle`) | débiles · D2 | Especialistas con negativos difíciles; elige la mejor base sin trampa (v0.3.0, D3, D4), les mezcla los especialistas, arma la tabla final y, si el mejor sube los débiles sin bajar el F1 macro de v0.3.0, prepara solo el release `v0.4.0` (rama `release-v0.4.0`) | D3 y D4 (opcional) | no |
+| `P1_pasos_rapidos` (+ `_kaggle`) | débiles · plan pesimista | Sin entrenar etapa 1: intervalos pareados (0a), confusiones, cambios y auditoría de etiquetas (0b, 0c), ensamble de criterios de paro (1e) y apilamiento lineal/MLP que no toca val (1c); tablas `P_comparacion*.csv` contra v0.4.0 | v0.3.0 y v0.4.0 con sus cachés fuera de pliegue | no |
 
 Todos empiezan con la misma celda de preparación y terminan con la misma celda para **subir a la
 rama de la idea** (nunca a `main`). En Colab el repo se borra al cerrar: suban `resultados/` antes.
@@ -163,9 +164,13 @@ Todos se corren desde la raíz del repo (en Colab, con `!` al inicio).
 | --- | --- |
 | `python -m clasificador.ensamble <nombre> <miembro1> <miembro2> ... [--pesos ...]` | Ensamble → `modelos/<nombre>.pt` |
 | `python -m clasificador.cierre` | El mejor experimento de cada codificador (miembros del modelo final) y los combinados contra la base |
-| `python -m clasificador.apilamiento <nombre> <miembro> ... [--pliegues 5] [--etapa2 lineal\|mlp] [--l2 0.001]` | Apilamiento → `modelos/<nombre>.pt`, `predicciones/<nombre>_oof.npz` y, si es lineal, `resultados/<nombre>/pesos_etapa2.csv` y `mapa_calor.png` |
+| `python -m clasificador.apilamiento <nombre> <miembro> ... [--pliegues 5] [--etapa2 lineal\|mlp] [--l2 0.001] [--paro val\|train] [--cache]` | Apilamiento → `modelos/<nombre>.pt`, `predicciones/<nombre>_oof.npz` y, si es lineal, `resultados/<nombre>/pesos_etapa2.csv` y `mapa_calor.png` |
 | `python -m clasificador.umbrales <modelo> [--guardar <nuevo> --fuente val\|oof\|oof+val --ventana 5]` | Compara estrategias de umbrales sin medir con umbrales que vieron val (`resultados/<modelo>/umbrales_estrategias.csv`); con `--guardar`, copia del modelo con los umbrales elegidos |
 | `python -m clasificador.umbrales --comparar <m1> <m2> ...` | Compara MODELOS sin trampa, todos con los mismos umbrales (`resultados/comparacion_sin_trampa.csv`) |
+| `python -m clasificador.umbrales --comparar <m1> <m2> ... --intervalos [--referencia m1] [--tabla otra.csv]` | Lo mismo con intervalos al 95 % por bootstrap pareado por franquicia y la diferencia contra la referencia (`resultados/<tabla>_intervalos.csv`) |
+| `python -m clasificador.diagnostico confusiones <modelo>` | Con qué se confunde cada género débil en val (`resultados/diagnostico/<modelo>/`) |
+| `python -m clasificador.diagnostico cambios <ref> <nuevo> --genero Fantasía` | Qué películas de un género gana o pierde un modelo contra otro |
+| `python -m clasificador.diagnostico auditoria <modelo>` | Posibles etiquetas mal puestas en train (fuera de pliegue), para revisar a mano |
 | `python -m clasificador.especialistas entrenar [--generos Misterio Historia ...]` | D2: especialistas con negativos difíciles (con caché) → `modelos/especialistas/`, `predicciones/ESP_*` |
 | `python -m clasificador.especialistas armar <base\|auto> <nuevo> [--candidatos ...]` | D2: mezcla los especialistas con un modelo general (o el mejor de los candidatos) → `modelos/<nuevo>.pt` |
 | `python -m clasificador.sinopsis` | D4: vectores de título + tagline + sinopsis (`texto_mpnet__sinopsis`, solo para el maestro) |

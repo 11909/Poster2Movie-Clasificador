@@ -5,6 +5,29 @@ creyó que ayudaría. Los cambios a los contratos del README también se anotan 
 
 ## Sin publicar
 
+- **Plan pesimista · pasos rápidos** (después de v0.4.0: D2 y D4 no aportaron). Nada de esto entrena una etapa 1;
+  sale de modelos y predicciones fuera de pliegue que ya existen. Notebook `P1_pasos_rapidos` (+ `_kaggle`), rama
+  `P-rapidos`; pruebas en `tests/test_pesimista.py`.
+  - **0a · intervalos:** `umbrales --comparar ... --intervalos [--referencia M] [--bootstrap 2000]`. Bootstrap
+    **pareado por franquicia**: en cada remuestreo todos los modelos se miden con las mismas películas de val y la
+    misma partición en mitades, así la diferencia contra la referencia tiene su propio intervalo (mucho más
+    angosto que el de cada modelo). Va a `resultados/<tabla>_intervalos.csv`. Se creyó necesario porque la columna
+    "± débiles" solo mide cuánto cambia el resultado entre particiones de val, no la incertidumbre por muestreo,
+    y el +0.007 de v0.4.0 no se podía distinguir del ruido. `--tabla` permite guardar en otro archivo:
+    `comparacion_sin_trampa.csv` (la que lee `release --auto`) no cambia de forma.
+  - `umbrales --comparar --fuente val` acepta modelos con etapa 2 (apilados): no tienen predicciones fuera de
+    pliegue honestas de su salida, así que solo se comparan con umbrales de una mitad de val.
+  - **0b/0c · `clasificador/diagnostico.py`:** `confusiones` (con qué géneros reales vienen los falsos positivos de
+    cada débil y qué predice el modelo en sus falsos negativos), `cambios` (qué películas de un género gana o
+    pierde un modelo contra otro, p. ej. la Fantasía de v0.4.0) y `auditoria` (en train fuera de pliegue, las
+    etiquetas que el modelo cree más probablemente mal puestas, para revisarlas a mano). Umbrales solo de train
+    fuera de pliegue. Salida en `resultados/diagnostico/<modelo>/`.
+  - **1c · apilamiento que no toca val:** `apilamiento --paro train` detiene la etapa 2 con un pliegue de train
+    (franquicias completas) en lugar de val, y `--cache` toma las predicciones fuera de pliegue de la caché de
+    `umbrales` (no reentrena la etapa 1). Sin las opciones nuevas, todo da lo mismo que antes.
+  - **1e:** ensamble de las 3 semillas de v0.3.0 (`f1_05`) y las 3 de v0.4.0 (`map_debiles`): Fantasía fue mejor con
+    el primer criterio e Historia y Crimen con el segundo. Solo `ensamble` + `umbrales`.
+
 - **Release automático desde D2** (`release.py --auto`, `elegir_ganador`): lee la tabla sin trampa y publica
   el modelo con mejor promedio de débiles SOLO si lo sube contra la referencia (v0.3.0, `B_l14_semillas_u`)
   sin bajar su F1 macro; si ninguno cumple, no hace nada. El `LEEME.md` lleva la tabla sin trampa como
