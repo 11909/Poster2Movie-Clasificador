@@ -34,7 +34,21 @@ La muestra toma primero películas de test, luego de val y al final de train (co
 
 ## 2. Etiquetar (cada anotador)
 
-Descomprimen el zip y abren el lanzador; la primera vez instala Pillow solo:
+### Opción A — en Colab, sin instalar ni descargar nada (recomendada)
+
+1. Quien coordina comparte con cada anotador, como **Editor**, la carpeta
+   `techo_humano/<VERSION>/techo_humano_<VERSION>_compartida/` (trae el zip; **no** trae la clave).
+2. Cada anotador, en Drive → *Compartidos conmigo* → clic derecho en la carpeta → *Organizar* → *Agregar acceso
+   directo* → *Mi unidad*.
+3. Abre `notebooks/techo_humano_etiquetar.ipynb` en Colab, escribe su `NOMBRE` y *Ejecutar todas*. Etiqueta con
+   botones dentro del notebook (`etiquetar_colab.py`); sus respuestas se guardan solas en la carpeta compartida.
+
+Hay versión Kaggle (`techo_humano_etiquetar_kaggle.ipynb`): baja el zip con un enlace público y al final hay que
+descargar el CSV.
+
+### Opción B — ventana de escritorio
+
+Descargan el zip, lo descomprimen y abren el lanzador; la primera vez instala Pillow solo:
 
 | Sistema | Cómo abrirlo |
 | --- | --- |
@@ -42,10 +56,14 @@ Descomprimen el zip y abren el lanzador; la primera vez instala Pillow solo:
 | macOS | doble clic en `jugar.command` (si lo bloquea: clic derecho → Abrir) |
 | Linux | `bash jugar.sh` |
 
-O a mano: `pip install pillow` y `python etiquetar.py`.
+O a mano: `pip install pillow` y `python etiquetar.py`. Al terminar suben su `respuestas_<nombre>.csv` a la
+carpeta compartida.
+
+Las dos opciones escriben el mismo CSV con el mismo orden de carteles por persona: se puede empezar en una y
+terminar en la otra.
 
 Escriben su nombre, leen las instrucciones y marcan por cartel: Misterio, Crimen, Fantasía,
-Historia, **Ninguno**, y aparte **Reconozco la película**. Atajos: `1`–`4`, `0`, `R`, `Enter`, `←`.
+Historia, **Ninguno**, y aparte **Reconozco la película**. Atajos (solo escritorio): `1`–`4`, `0`, `R`, `Enter`, `←`.
 
 - Cada persona ve los carteles en un orden distinto.
 - El avance se guarda después de cada cartel en `respuestas_<nombre>.csv`: pueden cerrar y continuar.

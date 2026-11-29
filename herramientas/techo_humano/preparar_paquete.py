@@ -9,9 +9,12 @@ Produce dos cosas:
     <salida>/paquete/            -> se entrega a los anotadores (zip incluido)
         carteles/<codigo>.jpg       carteles con nombre anónimo (no el id de TMDB)
         muestra.csv                 codigo, archivo   (SIN géneros)
-        etiquetar.py                el programa de etiquetado
+        etiquetar.py                el programa de etiquetado (ventana de escritorio)
+        etiquetar_colab.py          el mismo etiquetado dentro de un notebook (Colab/Kaggle)
         jugar.bat / jugar.sh / jugar.command   lanzadores (Windows / Linux / macOS)
         LEEME.txt                   instrucciones cortas
+    <salida>/techo_humano_<salida>_compartida/  -> copia del zip + aquí llegan las respuestas
+                                                   (se comparte con edición a quien etiquete en Colab)
     <salida>/clave.csv           -> NO se entrega: codigo, id, title, split, generos y los 4 débiles
 
 Uso:
@@ -55,8 +58,18 @@ ETIQUETADO DE CARTELES - Poster2Movie
 4. Tu avance se guarda solo despues de cada cartel: puedes cerrar y seguir despues.
 5. Al terminar, envia el archivo respuestas_<tu_nombre>.csv que queda en esta carpeta.
 
+Sin instalar nada: tambien se puede etiquetar en Colab con el notebook
+notebooks/techo_humano_etiquetar.ipynb del repo (pide a quien coordina que te comparta la carpeta).
+
 Importante: no busques las peliculas en internet ni las comentes con la otra persona.
 """
+
+
+def carpeta_compartida(salida: Path) -> str:
+    """Carpeta que se comparte (con edición) con quien etiqueta en Colab: trae una copia del zip
+    y ahí se guardan los respuestas_<nombre>.csv. Nombre único por versión, para que el acceso
+    directo en el Drive de cada anotador no choque con otra carpeta. NO lleva la clave."""
+    return f"techo_humano_{salida.resolve().name}_compartida"
 
 
 def leer_metadata(datos: Path):
@@ -95,12 +108,22 @@ def elegir_muestra(filas, positivos: int, negativos: int, semilla: int):
 def extraer_carteles(datos: Path, ids: set[int]) -> dict[int, bytes]:
     imagenes = {}
     archivos = sorted(a for a in datos.glob("*.parquet") if a.name != "metadata.parquet")
+    buscados = pa.array(list(ids), type=pa.int64())
     for archivo in archivos:
-        tabla = pq.read_table(archivo, columns=["id", "imagen"])
-        tabla = tabla.filter(pc.is_in(tabla["id"], value_set=pa.array(list(ids), type=pa.int64())))
-        for fila in tabla.to_pylist():
-            if fila["imagen"]:
-                imagenes[fila["id"]] = fila["imagen"]
+        # Primero solo la columna id (ligera); las imágenes se leen únicamente de los
+        # grupos de filas que traen algún cartel de la muestra. Así, leyendo desde
+        # Drive montado en Colab, no se baja el dataset completo (~3 GB).
+        parquet = pq.ParquetFile(archivo)
+        for grupo in range(parquet.num_row_groups):
+            ids_grupo = parquet.read_row_group(grupo, columns=["id"])["id"]
+            if not pc.any(pc.is_in(ids_grupo, value_set=buscados)).as_py():
+                continue
+            tabla = parquet.read_row_group(grupo, columns=["id", "imagen"])
+            tabla = tabla.filter(pc.is_in(tabla["id"], value_set=buscados))
+            for fila in tabla.to_pylist():
+                if fila["imagen"]:
+                    imagenes[fila["id"]] = fila["imagen"]
+        print(f"  {archivo.name}: {len(imagenes)}/{len(ids)} carteles")
         if len(imagenes) == len(ids):
             break
     return imagenes
@@ -143,10 +166,13 @@ def main():
             wc.writerow([codigo, f["id"], f["title"], f["split"], "|".join(f["generos"]),
                          *(int(g in f["generos"]) for g in DEBILES)])
 
-    for archivo in ("etiquetar.py", "jugar.bat", "jugar.sh", "jugar.command"):
+    for archivo in ("etiquetar.py", "etiquetar_colab.py", "jugar.bat", "jugar.sh", "jugar.command"):
         shutil.copy(AQUI / archivo, paquete / archivo)
     (paquete / "LEEME.txt").write_text(LEEME, encoding="utf-8")
     zip_ruta = shutil.make_archive(str(salida / "paquete_etiquetado"), "zip", paquete)
+    compartida = salida / carpeta_compartida(salida)
+    compartida.mkdir(exist_ok=True)
+    shutil.copy(zip_ruta, compartida / "paquete_etiquetado.zip")
 
     print("\nResumen de la muestra")
     for g, es in DEBILES.items():
@@ -157,6 +183,7 @@ def main():
         print(f"  split {s:5s} {sum(f['split'] == s for f in muestra):4d}")
     print(f"\nEntrega a los anotadores: {zip_ruta}")
     print(f"Guarda (NO entregues):    {salida / 'clave.csv'}")
+    print(f"Para etiquetar en Colab, comparte con edición: {compartida}  (zip + aquí llegan las respuestas)")
 
 
 if __name__ == "__main__":
