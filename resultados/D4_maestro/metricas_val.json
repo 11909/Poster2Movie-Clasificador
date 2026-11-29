@@ -1,0 +1,33 @@
+{
+  "nombre": "D4_maestro",
+  "pareja": "D",
+  "split": "val",
+  "peliculas": 6086,
+  "vectores": [
+    "clip_l14__centro",
+    "texto_mpnet__sinopsis"
+  ],
+  "commit_modelo": "ff01eba",
+  "F1_macro": 0.6743657904891297,
+  "F1_micro": 0.6997311241915558,
+  "F1_por_pelicula": 0.7061796785753408,
+  "mAP": 0.7105813252391215,
+  "acierto_exacto": 0.2584620440354913,
+  "F1_debiles": {
+    "Mystery": 0.4532130777903044,
+    "History": 0.5106382978723404,
+    "Fantasy": 0.5209080047789725,
+    "Crime": 0.5711022272986864
+  },
+  "trivial": {
+    "generos": [
+      "Drama",
+      "Comedy"
+    ],
+    "F1_macro": 0.06442121922335221,
+    "F1_micro": 0.3722870782685441,
+    "F1_por_pelicula": 0.3834197924980048,
+    "mAP": null,
+    "acierto_exacto": 0.03910614525139665
+  }
+}
