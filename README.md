@@ -100,6 +100,7 @@ La lógica vive en `clasificador/*.py`; el notebook solo la corre.
 | `C_release` | C | Comparar, publicar un release y probar un cartel | lo que se publique | no |
 | `C_release_kaggle` | C | Lo mismo en Kaggle (botón en `C_release`); baja del Drive con rclone el `.pt` y sus vectores | secreto `RCLONE_DRIVE_TOKEN` en Kaggle | no |
 | `D1_semillas_umbrales` | débiles | Ensamble de las 3 semillas de `v0.2.0` y umbrales con train fuera de pliegue / suavizados, comparados sin trampa | modelos y predicciones de las semillas | no |
+| `D1_semillas_umbrales_kaggle` | débiles | Lo mismo en Kaggle (botón en `D1_semillas_umbrales`); baja y sube al Drive del equipo con rclone | secreto `RCLONE_DRIVE_TOKEN` en Kaggle | no |
 
 Todos empiezan con la misma celda de preparación y terminan con la misma celda para **subir a la
 rama de la idea** (nunca a `main`). En Colab el repo se borra al cerrar: suban `resultados/` antes.
