@@ -99,6 +99,7 @@ La lógica vive en `clasificador/*.py`; el notebook solo la corre.
 | `C_cierre_kaggle` | C | Lo mismo en Kaggle (botón en `C_cierre`); baja y sube al Drive del equipo con rclone | secreto `RCLONE_DRIVE_TOKEN` en Kaggle | pasos 1 y 7 |
 | `C_release` | C | Comparar, publicar un release y probar un cartel | lo que se publique | no |
 | `C_release_kaggle` | C | Lo mismo en Kaggle (botón en `C_release`); baja del Drive con rclone el `.pt` y sus vectores | secreto `RCLONE_DRIVE_TOKEN` en Kaggle | no |
+| `D1_semillas_umbrales` | débiles | Ensamble de las 3 semillas de `v0.2.0` y umbrales con train fuera de pliegue / suavizados, comparados sin trampa | modelos y predicciones de las semillas | no |
 
 Todos empiezan con la misma celda de preparación y terminan con la misma celda para **subir a la
 rama de la idea** (nunca a `main`). En Colab el repo se borra al cerrar: suban `resultados/` antes.
@@ -159,6 +160,7 @@ Todos se corren desde la raíz del repo (en Colab, con `!` al inicio).
 | `python -m clasificador.ensamble <nombre> <miembro1> <miembro2> ... [--pesos ...]` | Ensamble → `modelos/<nombre>.pt` |
 | `python -m clasificador.cierre` | El mejor experimento de cada codificador (miembros del modelo final) y los combinados contra la base |
 | `python -m clasificador.apilamiento <nombre> <miembro> ... [--pliegues 5] [--etapa2 lineal\|mlp] [--l2 0.001]` | Apilamiento → `modelos/<nombre>.pt`, `predicciones/<nombre>_oof.npz` y, si es lineal, `resultados/<nombre>/pesos_etapa2.csv` y `mapa_calor.png` |
+| `python -m clasificador.umbrales <modelo> [--guardar <nuevo> --fuente val\|oof\|oof+val --ventana 5]` | Compara estrategias de umbrales sin medir con umbrales que vieron val (`resultados/<modelo>/umbrales_estrategias.csv`); con `--guardar`, copia del modelo con los umbrales elegidos |
 
 **Publicar**
 
@@ -208,6 +210,7 @@ clasificador/
 ├── apilamiento.py       C · etapa 2, predicciones fuera de pliegue
 ├── ensamble.py          C · promedio de probabilidades
 ├── cierre.py            C · un miembro por codificador para el modelo final
+├── umbrales.py          umbrales con train fuera de pliegue / suavizados, y su comparación honesta
 ├── combinado.py         contrato 4: cómo se combinan (lo usan evaluar y predictor)
 ├── entrenar.py          contrato 2
 ├── evaluar.py           contrato 3

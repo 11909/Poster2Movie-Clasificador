@@ -5,6 +5,17 @@ creyó que ayudaría. Los cambios a los contratos del README también se anotan 
 
 ## Sin publicar
 
+- **Géneros débiles · ensamble de semillas y umbrales estables** (`clasificador/umbrales.py`,
+  `notebooks/D1_semillas_umbrales.ipynb`). En `v0.2.0` Misterio cae de 0.383 (val) a 0.306 (test) e
+  Historia de 0.460 a 0.359: se publicó la semilla con mejor Misterio en val y los umbrales se calibran y
+  se miden en las mismas películas de val (233 de Historia). Remedios: promediar las 3 semillas
+  (`ensamble.py`) y calibrar los umbrales con predicciones fuera de pliegue de train (~5× más películas,
+  pliegues por franquicia, con caché en `predicciones/<miembro>__oof<k>.npz`) y/o con la curva F1
+  suavizada (`--ventana`). `umbrales.estimar` compara las estrategias sin medir con umbrales que vieron
+  las películas (val en dos mitades por franquicia, varias particiones) → `resultados/<modelo>/umbrales_estrategias.csv`.
+  Ojo: el F1 en val de un modelo recalibrado no es comparable con el de uno calibrado en val (ese tiene
+  ventaja); para la regla de publicación usen esa tabla. Prueba en `tests/test_umbrales.py`.
+
 - Migración del clasificador desde el repo principal (`p2m/clasificador.py`,
   `p2m/evaluar_clasificador.py`) a este repo, con el repo principal como submódulo fijo en
   `f28928d`.
