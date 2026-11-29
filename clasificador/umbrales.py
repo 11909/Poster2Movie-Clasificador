@@ -20,6 +20,16 @@ con los mismos números.
     python -m clasificador.umbrales B_l14_semillas --guardar B_l14_semillas_u --fuente oof+val --ventana 5
     python -m clasificador.evaluar B_l14_semillas_u
     python -m clasificador.umbrales --comparar B_l14_semillas_u D3_l14_map_semillas_u   # entre modelos
+    python -m clasificador.umbrales --comparar B_l14_semillas_u D3_l14_mapdeb_semillas_u --intervalos
+
+Con `--intervalos` (paso 0a del plan pesimista) la tabla lleva además intervalos al 95 % por
+bootstrap POR FRANQUICIA y la diferencia de cada modelo contra la referencia (`--referencia`, por
+defecto el primero), PAREADA: en cada remuestreo todos los modelos se miden en las mismas
+películas y con la misma partición de val. Así se sabe si un +0.007 es señal o ruido. Va a
+`resultados/<tabla>_intervalos.csv`; la tabla de siempre no cambia (la lee `release --auto`).
+
+Un modelo con etapa 2 (apilamiento) solo entra con `--fuente val`: no tiene predicciones fuera de
+pliegue honestas de su salida final. Para compararlo, todos con `--fuente val --tabla otra.csv`.
 
 `modelo` puede ser un experimento normal o un ensamble (combinado sin etapa 2). Las predicciones
 fuera de pliegue de cada miembro se guardan en `<P2M_SALIDAS>/predicciones/<miembro>__oof<k>.npz`
@@ -76,12 +86,12 @@ def calibrar(y: np.ndarray, p: np.ndarray, ventana: int = 1) -> np.ndarray:
 
 # --------------------------------------------------------------------------- predicciones
 
-def cargar_modelo(nombre: str) -> dict:
+def cargar_modelo(nombre: str, permitir_apilado: bool = False) -> dict:
     ruta = rutas.ruta_modelo(nombre)
     if not ruta.exists():
         raise FileNotFoundError(f"No encuentro {ruta}: entrena (o ensambla) antes '{nombre}'.")
     guardado = torch.load(ruta, map_location="cpu", weights_only=False)
-    if combinado.es_combinado(guardado) and guardado.get("apilamiento"):
+    if combinado.es_combinado(guardado) and guardado.get("apilamiento") and not permitir_apilado:
         raise ValueError(f"'{nombre}' tiene etapa 2 (apilamiento): aquí solo entran experimentos "
                          "normales y ensambles. Sus umbrales ya salen de la etapa 2 en val.")
     return guardado
@@ -172,6 +182,21 @@ def mitades_val(ids_val: np.ndarray, semilla: int) -> np.ndarray:
     return pliegues(meta, 2, semilla).to_numpy()
 
 
+def predicciones_sin_trampa(ids_val, y_val, p_val, fuente: str, ventana: int, y_oof=None, p_oof=None,
+                            repeticiones: int = 10) -> np.ndarray:
+    """Predicciones 0/1 (repeticiones × n × 17) de val donde cada película se predice con umbrales
+    calibrados SIN ella: val en dos mitades por franquicia (semilla = repetición); cada mitad con los
+    umbrales de la otra (+ train fuera de pliegue si la fuente lo usa)."""
+    preds = np.zeros((repeticiones, *y_val.shape), dtype=np.int8)
+    for r in range(repeticiones):
+        mitad = mitades_val(ids_val, semilla=r)
+        for h in (0, 1):
+            calib, mide = mitad != h, mitad == h
+            u = umbrales_de(fuente, ventana, y_val[calib], p_val[calib], y_oof, p_oof)
+            preds[r, mide] = aplicar_umbrales(p_val[mide], u)
+    return preds
+
+
 def estimar(ids_val, y_val, p_val, estrategias: list[tuple[str, int]], y_oof=None, p_oof=None,
             repeticiones: int = 10) -> pd.DataFrame:
     """F1 en val de cada estrategia (fuente, ventana) SIN usar el umbral en las películas que mide.
@@ -183,16 +208,8 @@ def estimar(ids_val, y_val, p_val, estrategias: list[tuple[str, int]], y_oof=Non
     filas = []
     debiles = [GENEROS.index(g) for g in GENEROS_DEBILES]
     for fuente, ventana in estrategias:
-        f1s = []
-        for r in range(repeticiones):
-            mitad = mitades_val(ids_val, semilla=r)
-            pred = np.zeros_like(y_val)
-            for h in (0, 1):
-                calib, mide = mitad != h, mitad == h
-                u = umbrales_de(fuente, ventana, y_val[calib], p_val[calib], y_oof, p_oof)
-                pred[mide] = aplicar_umbrales(p_val[mide], u)
-            f1s.append(f1_score(y_val, pred, average=None, zero_division=0))
-        f1s = np.array(f1s)                                        # repeticiones × 17
+        preds = predicciones_sin_trampa(ids_val, y_val, p_val, fuente, ventana, y_oof, p_oof, repeticiones)
+        f1s = np.array([f1_score(y_val, pred, average=None, zero_division=0) for pred in preds])  # rep × 17
         fila = {"estrategia": f"{fuente}, ventana {ventana}"}
         fila.update({config.GENEROS_ES[GENEROS[g]]: f1s[:, g].mean() for g in debiles})
         fila["débiles"] = f1s[:, debiles].mean()
@@ -206,30 +223,141 @@ ESTRATEGIAS = [("val", 1), ("val", 5), ("oof", 1), ("oof", 5), ("oof+val", 1), (
 
 
 def comparar(nombres: list[str], fuente: str = "oof+val", ventana: int = 5, k: int = 5,
-             repeticiones: int = 10, guardar: bool = False) -> pd.DataFrame:
+             repeticiones: int = 10, guardar: bool = False, intervalos: bool = False,
+             referencia: str | None = None, bootstrap: int = 2000,
+             tabla: str = "comparacion_sin_trampa.csv") -> pd.DataFrame:
     """Tabla justa ENTRE MODELOS: a todos se les calculan los umbrales igual (`fuente`, `ventana`)
     y se miden en mitades de val que no se usaron para calcularlos. Los que no existen se saltan.
-    Con `guardar`, la tabla queda en `resultados/comparacion_sin_trampa.csv`."""
-    filas = []
+    Con `guardar`, la tabla queda en `resultados/<tabla>`; con `intervalos`, además
+    `resultados/<tabla sin .csv>_intervalos.csv` (ver `intervalos_pareados`)."""
+    filas, preds, comunes, y_comun = [], {}, None, None
     for nombre in nombres:
         if not rutas.ruta_modelo(nombre).exists():
             print(f"(no existe {nombre}: se salta)")
             continue
-        guardado = cargar_modelo(nombre)
+        guardado = cargar_modelo(nombre, permitir_apilado=fuente == "val")
         ids_val, y_val, p_val = predicciones_val(guardado)
+        orden = np.argsort(ids_val)                        # mismo orden para todos (el F1 no cambia)
+        ids_val, y_val, p_val = ids_val[orden], y_val[orden], p_val[orden]
         y_oof = p_oof = None
         if fuente != "val":
             _, y_oof, p_oof = oof_modelo(guardado, k)
         fila = estimar(ids_val, y_val, p_val, [(fuente, ventana)], y_oof, p_oof, repeticiones)
         filas.append(fila.rename(index={fila.index[0]: nombre}))
-    tabla = pd.concat(filas) if filas else pd.DataFrame()
-    tabla.index.name = f"modelo (umbrales {fuente}, ventana {ventana})"
-    if guardar and len(tabla):
+        if intervalos:
+            if comunes is None:
+                comunes, y_comun = ids_val, y_val
+            elif not np.array_equal(comunes, ids_val):
+                raise ValueError(f"{nombre} no tiene las mismas películas de val que {next(iter(preds))}: "
+                                 "los intervalos pareados necesitan las mismas.")
+            preds[nombre] = predicciones_sin_trampa(ids_val, y_val, p_val, fuente, ventana, y_oof, p_oof,
+                                                    repeticiones)
+    tabla_df = pd.concat(filas) if filas else pd.DataFrame()
+    tabla_df.index.name = f"modelo (umbrales {fuente}, ventana {ventana})"
+    if guardar and len(tabla_df):
         print(f"\nSin trampa ({repeticiones} particiones de val en mitades por franquicia):")
-        print(tabla.to_string(float_format="{:.3f}".format))
+        print(tabla_df.to_string(float_format="{:.3f}".format))
         rutas.RESULTADOS.mkdir(parents=True, exist_ok=True)
-        tabla.to_csv(rutas.RESULTADOS / "comparacion_sin_trampa.csv", float_format="%.4f")
-    return tabla
+        tabla_df.to_csv(rutas.RESULTADOS / tabla, float_format="%.4f")
+    if intervalos and preds:
+        referencia = referencia or next(iter(preds))
+        if referencia not in preds:
+            raise ValueError(f"La referencia '{referencia}' no está entre los modelos comparados.")
+        largo = intervalos_pareados(preds, y_comun, grupos_val(comunes), referencia, bootstrap)
+        imprimir_intervalos(largo, referencia)
+        if guardar:
+            largo.to_csv(rutas.RESULTADOS / f"{Path(tabla).stem}_intervalos.csv", index=False, float_format="%.4f")
+    return tabla_df
+
+
+# --------------------------------------------------------------------------- intervalos (0a)
+
+def grupos_val(ids_val: np.ndarray) -> np.ndarray:
+    """Franquicia de cada película de val (sin colección, la película sola): la unidad del bootstrap,
+    igual que en `mitades_val` y en los pliegues."""
+    meta = datos.metadata("val").set_index("id").loc[ids_val]
+    coleccion = meta["coleccion"].fillna("").astype(str) if "coleccion" in meta else pd.Series("", index=meta.index)
+    return np.array([config.grupo(int(i), c) for i, c in zip(ids_val, coleccion)])
+
+
+def _cuentas(preds: np.ndarray, y: np.ndarray, grupo: np.ndarray) -> np.ndarray:
+    """(repeticiones × franquicias × 17 × 3): verdaderos positivos, falsos positivos y falsos
+    negativos de cada franquicia, por género y repetición."""
+    _, codigo = np.unique(grupo, return_inverse=True)
+    k = codigo.max() + 1
+    y = y.astype(bool)
+    salida = np.zeros((preds.shape[0], k, y.shape[1], 3), dtype=np.float64)
+    for r, pred in enumerate(preds.astype(bool)):
+        for c, matriz in enumerate((pred & y, pred & ~y, ~pred & y)):
+            np.add.at(salida[r, :, :, c], codigo, matriz)
+    return salida
+
+
+def _f1_desde_cuentas(c: np.ndarray) -> np.ndarray:
+    vp, fp, fn = c[..., 0], c[..., 1], c[..., 2]
+    denominador = 2 * vp + fp + fn
+    return np.where(denominador > 0, 2 * vp / np.maximum(denominador, 1e-12), 0.0)
+
+
+def intervalos_pareados(preds: dict[str, np.ndarray], y: np.ndarray, grupo: np.ndarray, referencia: str,
+                        bootstrap: int = 2000, semilla: int = 0) -> pd.DataFrame:
+    """Intervalos al 95 % por bootstrap de franquicias, PAREADO entre modelos.
+
+    En cada remuestreo se sortean (con reemplazo) tantas franquicias como hay en val y una de las
+    particiones en mitades; todos los modelos se miden con esas mismas películas y esa partición.
+    Así la diferencia contra `referencia` tiene un intervalo mucho más angosto que el de cada
+    modelo solo (el ruido de qué películas tocaron se cancela). Regresa una tabla larga:
+    modelo, métrica (cada débil, débiles, F1 macro), valor, intervalo, diferencia contra la
+    referencia, su intervalo y P(diferencia > 0)."""
+    nombres = list(preds)
+    cuentas = {n: _cuentas(p, y, grupo) for n, p in preds.items()}          # rep × K × 17 × 3
+    repeticiones, k = next(iter(cuentas.values())).shape[:2]
+    rng = np.random.default_rng(semilla)
+    rep = rng.integers(0, repeticiones, bootstrap)
+    pesos = np.stack([np.bincount(rng.integers(0, k, k), minlength=k) for _ in range(bootstrap)]).astype(np.float64)
+
+    debiles = [GENEROS.index(g) for g in GENEROS_DEBILES]
+    metricas = [config.GENEROS_ES[g] for g in GENEROS_DEBILES] + ["débiles", "F1 macro"]
+
+    def resumir(f1: np.ndarray) -> np.ndarray:                              # (..., 17) -> (..., métricas)
+        return np.concatenate([f1[..., debiles], f1[..., debiles].mean(-1, keepdims=True),
+                               f1.mean(-1, keepdims=True)], axis=-1)
+
+    muestras, valores = {}, {}
+    for n in nombres:
+        c = cuentas[n]
+        valores[n] = resumir(_f1_desde_cuentas(c.sum(axis=1))).mean(axis=0)  # promedio de las particiones
+        total = np.zeros((bootstrap, *c.shape[2:]))
+        for r in np.unique(rep):                                            # sin armar B × K × 17 × 3 en memoria
+            cual = rep == r
+            total[cual] = (pesos[cual] @ c[r].reshape(k, -1)).reshape(-1, *c.shape[2:])
+        muestras[n] = resumir(_f1_desde_cuentas(total))                     # bootstrap × métricas
+
+    filas = []
+    for n in nombres:
+        inf, sup = np.percentile(muestras[n], [2.5, 97.5], axis=0)
+        dif = muestras[n] - muestras[referencia]
+        d_inf, d_sup = np.percentile(dif, [2.5, 97.5], axis=0)
+        for j, m in enumerate(metricas):
+            filas.append({"modelo": n, "metrica": m, "valor": valores[n][j], "ic95_inf": inf[j], "ic95_sup": sup[j],
+                          "referencia": referencia, "diferencia": valores[n][j] - valores[referencia][j],
+                          "dif_ic95_inf": d_inf[j], "dif_ic95_sup": d_sup[j],
+                          "p_mejor": float((dif[:, j] > 0).mean()) if n != referencia else np.nan})
+    return pd.DataFrame(filas)
+
+
+def imprimir_intervalos(largo: pd.DataFrame, referencia: str) -> None:
+    print(f"\nIntervalos al 95 % (bootstrap pareado por franquicia; contra {referencia}):")
+    for metrica in ("débiles", "F1 macro"):
+        t = largo[largo["metrica"] == metrica]
+        print(f"\n  {metrica}")
+        for _, f in t.iterrows():
+            linea = f"    {f['modelo']:<32} {f['valor']:.3f} [{f['ic95_inf']:.3f}, {f['ic95_sup']:.3f}]"
+            if f["modelo"] != referencia:
+                señal = "señal" if f["dif_ic95_inf"] > 0 else ("PEOR" if f["dif_ic95_sup"] < 0 else "dentro del ruido")
+                linea += (f"   dif {f['diferencia']:+.3f} [{f['dif_ic95_inf']:+.3f}, {f['dif_ic95_sup']:+.3f}]"
+                          f"  P(mejor) {f['p_mejor']:.2f}  -> {señal}")
+            print(linea)
 
 
 # --------------------------------------------------------------------------- guardar
@@ -293,9 +421,16 @@ if __name__ == "__main__":
     parser.add_argument("--ventana", type=int, default=5, help="impar; 1 = sin suavizar")
     parser.add_argument("--pliegues", type=int, default=5)
     parser.add_argument("--repeticiones", type=int, default=10)
+    parser.add_argument("--intervalos", action="store_true",
+                        help="con --comparar: intervalos al 95 %% (bootstrap pareado por franquicia) contra la referencia")
+    parser.add_argument("--referencia", default=None, help="con --intervalos: contra qué modelo (por defecto el primero)")
+    parser.add_argument("--bootstrap", type=int, default=2000, help="con --intervalos: remuestreos")
+    parser.add_argument("--tabla", default="comparacion_sin_trampa.csv",
+                        help="con --comparar: archivo en resultados/ (otro nombre para no pisar la tabla del release)")
     args = parser.parse_args()
     if args.comparar:
-        comparar(args.comparar, args.fuente, args.ventana, args.pliegues, args.repeticiones, guardar=True)
+        comparar(args.comparar, args.fuente, args.ventana, args.pliegues, args.repeticiones, guardar=True,
+                 intervalos=args.intervalos, referencia=args.referencia, bootstrap=args.bootstrap, tabla=args.tabla)
     elif args.modelo:
         recalibrar(args.modelo, args.guardar, args.fuente, args.ventana, args.pliegues, repeticiones=args.repeticiones)
     else:
