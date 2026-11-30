@@ -1,0 +1,52 @@
+par,genero,genero_es,debil,kappa,acuerdo
+Quecho vs RodriguezGuarnerosHectorDaniel,Action,Acción,False,0.3706,0.7854
+Quecho vs RodriguezGuarnerosHectorDaniel,Adventure,Aventura,False,0.1786,0.6439
+Quecho vs RodriguezGuarnerosHectorDaniel,Animation,Animación,False,0.5698,0.9415
+Quecho vs RodriguezGuarnerosHectorDaniel,Comedy,Comedia,False,0.2853,0.839
+Quecho vs RodriguezGuarnerosHectorDaniel,Crime,Crimen,True,0.5053,0.8293
+Quecho vs RodriguezGuarnerosHectorDaniel,Documentary,Documental,False,0.3285,0.8293
+Quecho vs RodriguezGuarnerosHectorDaniel,Drama,Drama,False,0.0333,0.5122
+Quecho vs RodriguezGuarnerosHectorDaniel,Family,Familia,False,0.1695,0.8146
+Quecho vs RodriguezGuarnerosHectorDaniel,Fantasy,Fantasía,True,0.2611,0.9122
+Quecho vs RodriguezGuarnerosHectorDaniel,History,Historia,True,0.1511,0.8439
+Quecho vs RodriguezGuarnerosHectorDaniel,Horror,Terror,False,0.6794,0.9512
+Quecho vs RodriguezGuarnerosHectorDaniel,Mystery,Misterio,True,0.0679,0.7415
+Quecho vs RodriguezGuarnerosHectorDaniel,Romance,Romance,False,0.3363,0.7512
+Quecho vs RodriguezGuarnerosHectorDaniel,Science Fiction,Ciencia ficción,False,0.4849,0.9707
+Quecho vs RodriguezGuarnerosHectorDaniel,Thriller,Thriller,False,0.1539,0.6732
+Quecho vs RodriguezGuarnerosHectorDaniel,War,Guerra,False,0.5947,0.9366
+Quecho vs RodriguezGuarnerosHectorDaniel,Western,Western,False,0.4963,0.9902
+Quecho vs el_maik,Action,Acción,False,0.2673,0.6537
+Quecho vs el_maik,Adventure,Aventura,False,0.1577,0.6
+Quecho vs el_maik,Animation,Animación,False,0.6866,0.9561
+Quecho vs el_maik,Comedy,Comedia,False,0.2658,0.7805
+Quecho vs el_maik,Crime,Crimen,True,0.3158,0.7561
+Quecho vs el_maik,Documentary,Documental,False,0.2851,0.761
+Quecho vs el_maik,Drama,Drama,False,0.0548,0.4244
+Quecho vs el_maik,Family,Familia,False,0.1695,0.8146
+Quecho vs el_maik,Fantasy,Fantasía,True,0.1748,0.7073
+Quecho vs el_maik,History,Historia,True,0.2364,0.8537
+Quecho vs el_maik,Horror,Terror,False,0.5101,0.9073
+Quecho vs el_maik,Mystery,Misterio,True,0.1033,0.6098
+Quecho vs el_maik,Romance,Romance,False,0.2994,0.6927
+Quecho vs el_maik,Science Fiction,Ciencia ficción,False,0.1552,0.9171
+Quecho vs el_maik,Thriller,Thriller,False,0.1437,0.6
+Quecho vs el_maik,War,Guerra,False,0.2629,0.7805
+Quecho vs el_maik,Western,Western,False,0.1833,0.961
+RodriguezGuarnerosHectorDaniel vs el_maik,Action,Acción,False,0.502,0.761
+RodriguezGuarnerosHectorDaniel vs el_maik,Adventure,Aventura,False,0.1289,0.6537
+RodriguezGuarnerosHectorDaniel vs el_maik,Animation,Animación,False,0.7018,0.9659
+RodriguezGuarnerosHectorDaniel vs el_maik,Comedy,Comedia,False,0.3639,0.8049
+RodriguezGuarnerosHectorDaniel vs el_maik,Crime,Crimen,True,0.2508,0.7805
+RodriguezGuarnerosHectorDaniel vs el_maik,Documentary,Documental,False,0.3383,0.7659
+RodriguezGuarnerosHectorDaniel vs el_maik,Drama,Drama,False,0.039,0.522
+RodriguezGuarnerosHectorDaniel vs el_maik,Family,Familia,False,0.2224,0.7951
+RodriguezGuarnerosHectorDaniel vs el_maik,Fantasy,Fantasía,True,0.1394,0.6976
+RodriguezGuarnerosHectorDaniel vs el_maik,History,Historia,True,0.3382,0.8732
+RodriguezGuarnerosHectorDaniel vs el_maik,Horror,Terror,False,0.6274,0.9268
+RodriguezGuarnerosHectorDaniel vs el_maik,Mystery,Misterio,True,0.1056,0.6634
+RodriguezGuarnerosHectorDaniel vs el_maik,Romance,Romance,False,0.3152,0.7561
+RodriguezGuarnerosHectorDaniel vs el_maik,Science Fiction,Ciencia ficción,False,0.2545,0.9268
+RodriguezGuarnerosHectorDaniel vs el_maik,Thriller,Thriller,False,0.3816,0.722
+RodriguezGuarnerosHectorDaniel vs el_maik,War,Guerra,False,0.2142,0.7756
+RodriguezGuarnerosHectorDaniel vs el_maik,Western,Western,False,0.2435,0.9707
