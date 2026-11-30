@@ -1,0 +1,19 @@
+modelo,metrica,valor,ic95_inf,ic95_sup,referencia,diferencia,dif_ic95_inf,dif_ic95_sup,p_mejor
+D3_l14_mapdeb_semillas_u,Misterio,0.3682,0.3252,0.4120,D3_l14_mapdeb_semillas_u,0.0000,0.0000,0.0000,
+D3_l14_mapdeb_semillas_u,Historia,0.4781,0.4225,0.5320,D3_l14_mapdeb_semillas_u,0.0000,0.0000,0.0000,
+D3_l14_mapdeb_semillas_u,Fantasía,0.4844,0.4342,0.5320,D3_l14_mapdeb_semillas_u,0.0000,0.0000,0.0000,
+D3_l14_mapdeb_semillas_u,Crimen,0.4916,0.4558,0.5263,D3_l14_mapdeb_semillas_u,0.0000,0.0000,0.0000,
+D3_l14_mapdeb_semillas_u,débiles,0.4556,0.4318,0.4804,D3_l14_mapdeb_semillas_u,0.0000,0.0000,0.0000,
+D3_l14_mapdeb_semillas_u,F1 macro,0.6181,0.6066,0.6293,D3_l14_mapdeb_semillas_u,0.0000,0.0000,0.0000,
+D6_asl_semillas_u,Misterio,0.3572,0.3114,0.4033,D3_l14_mapdeb_semillas_u,-0.0110,-0.0331,0.0075,0.1415
+D6_asl_semillas_u,Historia,0.4698,0.4121,0.5242,D3_l14_mapdeb_semillas_u,-0.0083,-0.0339,0.0171,0.2710
+D6_asl_semillas_u,Fantasía,0.4965,0.4463,0.5429,D3_l14_mapdeb_semillas_u,0.0121,-0.0019,0.0269,0.9505
+D6_asl_semillas_u,Crimen,0.4849,0.4497,0.5201,D3_l14_mapdeb_semillas_u,-0.0067,-0.0193,0.0077,0.1485
+D6_asl_semillas_u,débiles,0.4521,0.4273,0.4771,D3_l14_mapdeb_semillas_u,-0.0035,-0.0132,0.0057,0.2355
+D6_asl_semillas_u,F1 macro,0.6178,0.6065,0.6288,D3_l14_mapdeb_semillas_u,-0.0003,-0.0050,0.0044,0.4470
+D6_aslc10_semillas_u,Misterio,0.3674,0.3219,0.4115,D3_l14_mapdeb_semillas_u,-0.0007,-0.0192,0.0171,0.4590
+D6_aslc10_semillas_u,Historia,0.4649,0.4101,0.5187,D3_l14_mapdeb_semillas_u,-0.0132,-0.0337,0.0063,0.0950
+D6_aslc10_semillas_u,Fantasía,0.4958,0.4472,0.5416,D3_l14_mapdeb_semillas_u,0.0114,-0.0046,0.0277,0.9155
+D6_aslc10_semillas_u,Crimen,0.4786,0.4442,0.5145,D3_l14_mapdeb_semillas_u,-0.0131,-0.0270,0.0022,0.0420
+D6_aslc10_semillas_u,débiles,0.4517,0.4283,0.4758,D3_l14_mapdeb_semillas_u,-0.0039,-0.0118,0.0043,0.1785
+D6_aslc10_semillas_u,F1 macro,0.6192,0.6078,0.6303,D3_l14_mapdeb_semillas_u,0.0012,-0.0040,0.0061,0.6860
