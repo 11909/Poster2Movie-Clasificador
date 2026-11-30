@@ -1,0 +1,25 @@
+modelo,metrica,valor,ic95_inf,ic95_sup,referencia,diferencia,dif_ic95_inf,dif_ic95_sup,p_mejor
+D3_l14_mapdeb_semillas_u,Misterio,0.3586,0.3093,0.4066,D3_l14_mapdeb_semillas_u,0.0000,0.0000,0.0000,
+D3_l14_mapdeb_semillas_u,Historia,0.4746,0.4150,0.5302,D3_l14_mapdeb_semillas_u,0.0000,0.0000,0.0000,
+D3_l14_mapdeb_semillas_u,Fantasía,0.4812,0.4229,0.5324,D3_l14_mapdeb_semillas_u,0.0000,0.0000,0.0000,
+D3_l14_mapdeb_semillas_u,Crimen,0.4848,0.4497,0.5202,D3_l14_mapdeb_semillas_u,0.0000,0.0000,0.0000,
+D3_l14_mapdeb_semillas_u,débiles,0.4498,0.4240,0.4762,D3_l14_mapdeb_semillas_u,0.0000,0.0000,0.0000,
+D3_l14_mapdeb_semillas_u,F1 macro,0.6141,0.6026,0.6258,D3_l14_mapdeb_semillas_u,0.0000,0.0000,0.0000,
+P1e_criterios_u,Misterio,0.3507,0.3018,0.4004,D3_l14_mapdeb_semillas_u,-0.0080,-0.0410,0.0154,0.2895
+P1e_criterios_u,Historia,0.4634,0.4026,0.5210,D3_l14_mapdeb_semillas_u,-0.0112,-0.0394,0.0130,0.2040
+P1e_criterios_u,Fantasía,0.4918,0.4324,0.5429,D3_l14_mapdeb_semillas_u,0.0106,-0.0088,0.0293,0.8595
+P1e_criterios_u,Crimen,0.4788,0.4432,0.5153,D3_l14_mapdeb_semillas_u,-0.0059,-0.0174,0.0056,0.1665
+P1e_criterios_u,débiles,0.4462,0.4194,0.4731,D3_l14_mapdeb_semillas_u,-0.0036,-0.0153,0.0065,0.2735
+P1e_criterios_u,F1 macro,0.6132,0.6010,0.6246,D3_l14_mapdeb_semillas_u,-0.0009,-0.0062,0.0041,0.3700
+P1c_apil_lineal,Misterio,0.3588,0.3125,0.4059,D3_l14_mapdeb_semillas_u,0.0002,-0.0276,0.0242,0.5320
+P1c_apil_lineal,Historia,0.4656,0.4064,0.5224,D3_l14_mapdeb_semillas_u,-0.0091,-0.0379,0.0126,0.2640
+P1c_apil_lineal,Fantasía,0.4573,0.4065,0.5078,D3_l14_mapdeb_semillas_u,-0.0239,-0.0461,-0.0025,0.0155
+P1c_apil_lineal,Crimen,0.4842,0.4479,0.5196,D3_l14_mapdeb_semillas_u,-0.0006,-0.0133,0.0106,0.4870
+P1c_apil_lineal,débiles,0.4415,0.4152,0.4680,D3_l14_mapdeb_semillas_u,-0.0083,-0.0207,0.0019,0.0645
+P1c_apil_lineal,F1 macro,0.6099,0.5984,0.6215,D3_l14_mapdeb_semillas_u,-0.0042,-0.0084,0.0009,0.0445
+P1c_apil_mlp,Misterio,0.3565,0.3099,0.4036,D3_l14_mapdeb_semillas_u,-0.0022,-0.0284,0.0205,0.4620
+P1c_apil_mlp,Historia,0.4609,0.4000,0.5188,D3_l14_mapdeb_semillas_u,-0.0138,-0.0458,0.0120,0.1310
+P1c_apil_mlp,Fantasía,0.4560,0.4015,0.5095,D3_l14_mapdeb_semillas_u,-0.0252,-0.0474,-0.0042,0.0110
+P1c_apil_mlp,Crimen,0.4817,0.4468,0.5169,D3_l14_mapdeb_semillas_u,-0.0031,-0.0161,0.0106,0.3125
+P1c_apil_mlp,débiles,0.4388,0.4126,0.4655,D3_l14_mapdeb_semillas_u,-0.0110,-0.0220,-0.0014,0.0110
+P1c_apil_mlp,F1 macro,0.6084,0.5969,0.6203,D3_l14_mapdeb_semillas_u,-0.0056,-0.0103,-0.0014,0.0040

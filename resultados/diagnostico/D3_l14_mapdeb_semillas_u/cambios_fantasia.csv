@@ -1,0 +1,83 @@
+tipo,id,titulo,generos,p_ref,p_nuevo
+perdida,11828,Erik the Viking,Adventure|Comedy|Fantasy,0.4260,0.3928
+perdida,14208,The Librarian: Return to King Solomon's Mines,Action|Adventure|Fantasy,0.4275,0.3748
+perdida,15724,Encounter of the Spooky Kind,Action|Comedy|Fantasy|Horror,0.4791,0.3919
+perdida,24808,Something Wicked This Way Comes,Fantasy|Horror|Mystery,0.4155,0.3499
+perdida,37711,Princess Raccoon,Comedy|Fantasy|Romance,0.4553,0.3897
+perdida,46909,Skeletons,Comedy|Fantasy|Mystery|Thriller,0.4493,0.3914
+perdida,53567,Thale,Fantasy|Horror,0.4122,0.3813
+perdida,57857,The Christmas Box,Drama|Fantasy,0.4743,0.3603
+perdida,100271,A Letter to Momo,Animation|Comedy|Drama|Family|Fantasy,0.4357,0.3891
+perdida,106463,Shy Spirit,Comedy|Fantasy|Horror,0.4281,0.3902
+perdida,172972,Kung Fu Vs. Acrobatic,Action|Adventure|Comedy|Fantasy,0.4863,0.3878
+perdida,290006,Priceless Beauty,Drama|Fantasy,0.4363,0.3575
+perdida,339543,Northpole: Open for Christmas,Family|Fantasy,0.4504,0.3613
+perdida,761851,His Only Son,Drama|Fantasy,0.4365,0.3445
+falso_positivo_nuevo,10593,The Phantom of the Opera,Horror,0.4039,0.4107
+falso_positivo_nuevo,14660,Solstice,Drama|Horror|Mystery,0.4060,0.4058
+falso_positivo_nuevo,21865,Santa vs. the Snowman,Animation|Comedy|Family,0.3946,0.4125
+falso_positivo_nuevo,29420,Cinderella 2000,Comedy|Science Fiction,0.3876,0.4162
+falso_positivo_nuevo,46938,The Wild Swans,Animation|Drama|Family,0.3982,0.4047
+falso_positivo_nuevo,70468,Child Star: The Shirley Temple Story,Drama|Family,0.3913,0.4496
+falso_positivo_nuevo,85878,Starry Starry Night,Drama,0.3644,0.4267
+falso_positivo_nuevo,115104,Dr. Slump and Arale-chan: Hello! Wonder Island,Animation|Comedy,0.3991,0.4243
+falso_positivo_nuevo,119450,Dawn of the Planet of the Apes,Action|Drama|Science Fiction|Thriller,0.3934,0.4155
+falso_positivo_nuevo,123377,Pietà,Drama,0.4030,0.4092
+falso_positivo_nuevo,128887,Crayon Shin-chan: Roar! Kasukabe Animal Kingdom,Animation|Comedy,0.3868,0.4004
+falso_positivo_nuevo,146093,Dr. Slump and Arale-chan: Hoyoyo!! Follow the Rescued Shark...,Animation|Comedy,0.4003,0.4195
+falso_positivo_nuevo,175577,Jonah,Animation,0.3592,0.4171
+falso_positivo_nuevo,179552,Joshua and the Battle of Jericho,Animation|Family,0.3694,0.4158
+falso_positivo_nuevo,179567,Queen Esther,Animation,0.3305,0.4022
+falso_positivo_nuevo,245881,Scooby-Doo! Haunted Holidays,Adventure|Animation|Comedy|Family|Mystery,0.3840,0.4017
+falso_positivo_nuevo,302026,Garm Wars: The Last Druid,Action|Science Fiction|Thriller,0.4005,0.4066
+falso_positivo_nuevo,355783,Wills & Burke,Comedy,0.3640,0.4064
+falso_positivo_nuevo,446216,Time Toys,Family|Science Fiction,0.4087,0.4137
+falso_positivo_nuevo,503902,Sabrina,Horror|Thriller,0.4059,0.4048
+falso_positivo_nuevo,598107,Zôressha ga Yatte Kita,Animation|Family|History,0.4004,0.4011
+falso_positivo_nuevo,785545,Shaun the Sheep: The Flight Before Christmas,Animation|Comedy|Family,0.4068,0.4102
+falso_positivo_nuevo,832609,Columbus no Daibouken,Animation|History,0.4008,0.4341
+falso_positivo_quitado,330,The Lost World: Jurassic Park,Action|Adventure|Science Fiction,0.4814,0.3955
+falso_positivo_quitado,12484,The Forsaken,Horror|Thriller,0.4134,0.3781
+falso_positivo_quitado,14002,Baraka,Documentary,0.4432,0.3956
+falso_positivo_quitado,14094,Christmas in Wonderland,Comedy,0.4466,0.3803
+falso_positivo_quitado,16306,Fantastic Planet,Animation|Science Fiction,0.4242,0.3952
+falso_positivo_quitado,21131,Harvie Krumpet,Animation|Comedy|Drama,0.4120,0.3685
+falso_positivo_quitado,26528,"Christmas, Inc.",Comedy,0.4453,0.3697
+falso_positivo_quitado,37122,Last Stand of the 300,Documentary|History|War,0.4359,0.3829
+falso_positivo_quitado,37922,Unconditional Love,Comedy|Drama|Thriller,0.4183,0.3575
+falso_positivo_quitado,41369,Judge Not: In Defense of Dogma,Comedy|Documentary,0.4520,0.3738
+falso_positivo_quitado,41946,The Return of the Musketeers,Action|Adventure|Comedy,0.4144,0.3842
+falso_positivo_quitado,47845,12 Paces without a Head,Comedy,0.4141,0.3726
+falso_positivo_quitado,50387,Grimm,Adventure|Comedy|Drama,0.4275,0.3947
+falso_positivo_quitado,55653,Silver Bells,Drama|Family,0.4151,0.3697
+falso_positivo_quitado,61238,Witches of Breastwick 2,Horror,0.4167,0.3899
+falso_positivo_quitado,66923,Horrid Henry: The Movie,Adventure|Comedy|Family,0.4274,0.3963
+falso_positivo_quitado,81182,Lost Christmas,Drama,0.5165,0.3913
+falso_positivo_quitado,90972,The Veldt,Horror|Science Fiction,0.4293,0.3747
+falso_positivo_quitado,96235,Vampire Bats,Action|Adventure|Horror|Science Fiction,0.4161,0.3862
+falso_positivo_quitado,99914,The Christmas Gift,Drama|Family,0.4485,0.3877
+falso_positivo_quitado,107018,Clash of the Warlords,Action|Adventure|Science Fiction,0.4375,0.3706
+falso_positivo_quitado,109451,Cloudy with a Chance of Meatballs 2,Animation|Comedy|Family,0.4371,0.3937
+falso_positivo_quitado,112433,Only Fools Fall in Love,Comedy|Drama|Romance,0.4113,0.3700
+falso_positivo_quitado,127770,Apostle Peter and the Last Supper,Drama|History,0.4630,0.3213
+falso_positivo_quitado,135397,Jurassic World,Action|Adventure|Science Fiction|Thriller,0.4206,0.3561
+falso_positivo_quitado,144307,Holiday Affair,Comedy|Romance,0.4139,0.3401
+falso_positivo_quitado,245473,Cloud 9,Action|Drama|Family|Romance,0.4149,0.3663
+falso_positivo_quitado,281338,War for the Planet of the Apes,Drama|Science Fiction|War,0.4812,0.3881
+falso_positivo_quitado,296641,Danny's Doomsday,Adventure|Family|Science Fiction,0.4110,0.3052
+falso_positivo_quitado,363248,Karlsvognen,Comedy|Family|Thriller,0.4242,0.3988
+falso_positivo_quitado,369300,The Limehouse Golem,Horror|Mystery|Thriller,0.4468,0.3441
+falso_positivo_quitado,373489,Dwarf Nose,Animation,0.4192,0.3981
+falso_positivo_quitado,398947,Little Spirou,Comedy|Family,0.4351,0.3380
+falso_positivo_quitado,401410,Prey,Adventure|Horror|Thriller,0.4388,0.3876
+falso_positivo_quitado,505873,Lily Festival,Drama,0.4240,0.3816
+falso_positivo_quitado,516846,Once Upon a Prince,Romance,0.4647,0.3695
+falso_positivo_quitado,543343,Guava Island,Comedy|Thriller,0.4224,0.3309
+falso_positivo_quitado,555292,Ultra Nyan: Extraordinary Cat who Descended from the Starry Sky,Animation|Comedy|Family|Science Fiction,0.4259,0.3942
+falso_positivo_quitado,600936,Taro! Momotaro in Trouble,Horror|Science Fiction,0.4193,0.3836
+falso_positivo_quitado,615678,Thunder Force,Action|Adventure|Comedy|Science Fiction,0.4384,0.3762
+falso_positivo_quitado,715253,Phantom,Action|Adventure|Crime|Thriller,0.4190,0.3459
+falso_positivo_quitado,716728,Go! Anpanman: When the Flower of Courage opens,Animation|Family|Science Fiction,0.4117,0.3897
+falso_positivo_quitado,726207,Phone Bhoot,Comedy|Horror,0.4386,0.3769
+falso_positivo_quitado,818370,The Little Prince(ss),Drama|Family,0.4588,0.3809
+falso_positivo_quitado,931102,Ride On,Action|Adventure|Comedy|Drama,0.4225,0.3032

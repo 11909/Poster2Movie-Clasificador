@@ -1,0 +1,5 @@
+genero,positivos,predichos,aciertos,falsos_positivos,falsos_negativos,precision,recall,F1,umbral
+Misterio,380,701,199,502,181,0.2839,0.5237,0.3682,0.3400
+Historia,233,269,120,149,113,0.4461,0.5150,0.4781,0.3700
+Fantasía,409,425,202,223,207,0.4753,0.4939,0.4844,0.4000
+Crimen,700,999,419,580,281,0.4194,0.5986,0.4932,0.3900
