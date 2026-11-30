@@ -110,7 +110,8 @@ La lógica vive en `clasificador/*.py`; el notebook solo la corre.
 | `E3_ocr_piloto` (+ `_kaggle`) | débiles · paso 3 | EasyOCR en 2 mil carteles de train y val: cuántos traen texto además del título y si ese texto sube el AP de los débiles más allá de la imagen; decide si correr el OCR completo (2b) | vectores L/14 y el dataset con carteles | **sí** |
 
 Todos empiezan con la misma celda de preparación y terminan con la misma celda para **subir a la
-rama de la idea** (nunca a `main`). En Colab el repo se borra al cerrar: suban `resultados/` antes.
+rama de la idea** (nunca a `main`). **Desde los notebooks `E*` (30 nov 2026) el equipo trabaja directo en `main`**:
+esos suben ahí sin rama ni Pull Request. En Colab el repo se borra al cerrar: suban `resultados/` antes.
 
 ## Cómo saber qué falta
 

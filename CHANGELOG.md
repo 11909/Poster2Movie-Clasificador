@@ -5,7 +5,7 @@ creyó que ayudaría. Los cambios a los contratos del README también se anotan 
 
 ## Sin publicar
 
-- **Después del techo humano** (rama `E-techo-asl`; pruebas en `tests/test_e_techo_asl.py`). Con 3 anotadores, v0.4.0
+- **Después del techo humano** (directo en `main`; pruebas en `tests/test_e_techo_asl.py`). Con 3 anotadores, v0.4.0
   ya iguala o supera a la mayoría humana en los débiles y el acuerdo humano en ellos es bajo (kappa 0.09–0.36):
   el cartel es ambiguo para esos géneros. Lo que falta es texto (maestro de D4). Tres pasos:
   - **Paso 1 · los modelos en la muestra humana:** `herramientas/techo_humano/predicciones_modelo.py` (predicciones
