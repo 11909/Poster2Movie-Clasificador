@@ -1,0 +1,12 @@
+{
+  "correr_2b": false,
+  "con_texto_extra": 0.341,
+  "delta_ap_debiles": -0.01600195538101004,
+  "debiles_que_suben": 0,
+  "razones": [
+    "el AP promedio de los débiles cambia -0.016 (mínimo +0.010)",
+    "solo 0 de 4 débiles sube"
+  ],
+  "muestra": 2000,
+  "semilla": 2026
+}
