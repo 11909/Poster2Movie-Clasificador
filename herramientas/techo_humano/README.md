@@ -87,7 +87,19 @@ Además de cada persona reporta `consenso`: el género cuenta solo si **todos** 
 
 Todo se mide sobre los carteles que respondieron todos y que **nadie reconoció**.
 
-### Comparar con el modelo en los mismos carteles
+### Comparar con los modelos en los mismos carteles
+
+Lo hace todo el notebook `E1_techo_modelos` (+ `_kaggle`). A mano:
+
+```bash
+python predicciones_modelo.py --clave clave.csv D3_l14_mapdeb_semillas_u D4_maestro --salida modelos
+python evaluar_humanos.py --clave clave.csv respuestas_*.csv --predicciones modelos/modelo_*.csv
+```
+
+Con 3 o más anotadores agrega la `mayoria`; con modelos escribe además `por_acuerdo.csv`. Quien respondió
+menos del 90 % de la muestra se deja fuera (`--min-cobertura`).
+
+### Comparar con el modelo en los mismos carteles (formato del CSV)
 
 La muestra está enriquecida con débiles: el F1 en ella **no es comparable** con el F1 del modelo en
 test. Para comparar, se mide el modelo sobre los mismos carteles:

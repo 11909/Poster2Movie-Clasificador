@@ -60,6 +60,7 @@ Claves conocidas (una clave que no está aquí da error):
 | `perdida` | `bce` | `tipo` (con `pos_weight` = negativos/positivos por género) |
 | `perdida` | `focal` | `gamma` (≥ 0, def. 2; 0 = la BCE), `pos_weight` (`true` por defecto = α por género como en la BCE; `false` = α 1) |
 | `perdida` | `destilacion` | `maestro` (experimento que leyó la sinopsis; obligatorio), `peso` (0 a 1, def. 0.5: cuánto pesan las probabilidades del maestro), `base` (la pérdida que se aplica a las dos partes; def. `bce`). Idea D4: necesita `predicciones/<maestro>__oof5.npz` (`python -m clasificador.destilacion <maestro>`) |
+| `perdida` | `asl` | `gamma_pos` (≥ 0, def. 0), `gamma_neg` (≥ 0, def. 4), `clip` (0 a <1, def. 0.05: margen que se le resta a la probabilidad de los negativos), `pos_weight` (`false` por defecto). Asimétrica (Ridnik et al., 2021), robusta a etiquetas **faltantes**: casi no empuja a los negativos que el modelo ya cree positivos. Con `gamma_pos = gamma_neg = clip = 0` es la BCE sin `pos_weight`. Idea 1d del plan pesimista |
 | `entrenamiento` | — | `epocas`, `tasa`, `paciencia`, `lote`, `weight_decay`, `semilla`, `criterio` (con qué se elige la época: `f1_05` = F1 macro a umbral 0.5, el de siempre y el valor por defecto; `map` = mAP macro; `map_debiles` = AP promedio de los 4 débiles. Idea D3) |
 
 Vectores `texto_*` (la sinopsis, idea D4) solo los puede usar un **maestro**: la demo no tiene sinopsis, así

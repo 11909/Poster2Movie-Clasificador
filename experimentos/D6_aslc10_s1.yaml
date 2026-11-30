@@ -1,0 +1,11 @@
+# Idea 1d (plan pesimista): la receta de v0.4.0 (D3_l14_mapdeb) con una pérdida ROBUSTA a etiquetas faltantes.
+# La auditoría 0c encontró positivos sin etiqueta en train (*1917* sin History, *Detective Conan* sin Mystery).
+# ASL deja de empujar hacia 0 a los negativos que el modelo ya cree positivos. Tres semillas, para ensamblarlas.
+nombre: D6_aslc10_s1
+pareja: D
+descripcion: "1d: ASL más tolerante con negativos dudosos: gamma_neg 2, clip 0.10 (semilla 1)."
+vectores:
+  - clip_l14__centro
+cabeza: {tipo: mlp, ocultas: [512, 256], activacion: gelu, layernorm: true, dropout: 0.5}
+perdida: {tipo: asl, gamma_pos: 0, gamma_neg: 2, clip: 0.1}
+entrenamiento: {tasa: 0.0003, weight_decay: 0.001, semilla: 1, criterio: map_debiles}

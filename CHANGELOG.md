@@ -5,6 +5,25 @@ creyó que ayudaría. Los cambios a los contratos del README también se anotan 
 
 ## Sin publicar
 
+- **Después del techo humano** (rama `E-techo-asl`; pruebas en `tests/test_e_techo_asl.py`). Con 3 anotadores, v0.4.0
+  ya iguala o supera a la mayoría humana en los débiles y el acuerdo humano en ellos es bajo (kappa 0.09–0.36):
+  el cartel es ambiguo para esos géneros. Lo que falta es texto (maestro de D4). Tres pasos:
+  - **Paso 1 · los modelos en la muestra humana:** `herramientas/techo_humano/predicciones_modelo.py` (predicciones
+    de cualquier `.pt`, normal o combinado, sobre los carteles de la clave, con los vectores ya calculados) y
+    `evaluar_humanos.py` acepta varios `--predicciones`, agrega la `mayoria` (con 3 o más anotadores), deja fuera a
+    quien respondió menos de `--min-cobertura` (0.9) de la muestra y escribe `por_acuerdo.csv` (qué marca cada
+    modelo según cuántos humanos marcaron el género). Notebook `E1_techo_modelos`. Es test: solo para el reporte.
+  - **1d · pérdida `asl`** en `perdidas.py` (Ridnik et al., 2021): `gamma_pos`, `gamma_neg`, `clip`, `pos_weight`.
+    Se creyó que ayudaría porque la auditoría 0c encontró etiquetas faltantes en train: con `clip` > 0, un negativo
+    que el modelo ya cree positivo casi no empuja (en la BCE empuja al máximo). Recetas `D6_asl*` (γ- 4, clip 0.05) y
+    `D6_aslc10*` (γ- 2, clip 0.10), la receta de v0.4.0 con 3 semillas. Notebook `E2_asl`; tabla `E_comparacion*.csv`.
+  - **Paso 3 · `clasificador/ocr_piloto.py`:** EasyOCR en una muestra fija de train y val (la mitad con débiles), qué
+    fracción trae texto además del título, y si el texto (codificador de texto de L/14) sube el AP de los débiles
+    sobre la imagen sola (regresión logística, validación cruzada por franquicia). Decide si correr el OCR completo
+    (2b). Notebook `E3_ocr_piloto` (GPU).
+  - Todos los notebooks: si la rama cambió en GitHub mientras corrían, `empujar` integra esos cambios (rebase) y
+    reintenta, en vez de fallar con "Updates were rejected".
+
 - **Plan pesimista · pasos rápidos** (después de v0.4.0: D2 y D4 no aportaron). Nada de esto entrena una etapa 1;
   sale de modelos y predicciones fuera de pliegue que ya existen. Notebook `P1_pasos_rapidos` (+ `_kaggle`), rama
   `P-rapidos`; pruebas en `tests/test_pesimista.py`.
