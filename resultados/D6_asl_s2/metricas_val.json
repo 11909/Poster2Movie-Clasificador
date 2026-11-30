@@ -1,0 +1,32 @@
+{
+  "nombre": "D6_asl_s2",
+  "pareja": "D",
+  "split": "val",
+  "peliculas": 6086,
+  "vectores": [
+    "clip_l14__centro"
+  ],
+  "commit_modelo": "322c55e",
+  "F1_macro": 0.6211557646110355,
+  "F1_micro": 0.6590253641943356,
+  "F1_por_pelicula": 0.6605902222070477,
+  "mAP": 0.643167256886277,
+  "acierto_exacto": 0.23578705225106802,
+  "F1_debiles": {
+    "Mystery": 0.3663551401869159,
+    "History": 0.47288503253796094,
+    "Fantasy": 0.4885906040268456,
+    "Crime": 0.4837587006960557
+  },
+  "trivial": {
+    "generos": [
+      "Drama",
+      "Comedy"
+    ],
+    "F1_macro": 0.06442121922335221,
+    "F1_micro": 0.3722870782685441,
+    "F1_por_pelicula": 0.3834197924980048,
+    "mAP": null,
+    "acierto_exacto": 0.03910614525139665
+  }
+}
