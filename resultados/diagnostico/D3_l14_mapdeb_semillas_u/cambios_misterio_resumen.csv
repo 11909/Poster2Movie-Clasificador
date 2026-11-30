@@ -1,0 +1,13 @@
+tipo,otro_genero,peliculas,porcentaje
+perdida,Thriller,3,0.6000
+perdida,Crimen,2,0.4000
+perdida,Drama,1,0.2000
+ganada,Thriller,29,0.7436
+ganada,Terror,20,0.5128
+ganada,Drama,15,0.3846
+ganada,Crimen,11,0.2821
+ganada,Ciencia ficción,5,0.1282
+ganada,Fantasía,2,0.0513
+ganada,Romance,2,0.0513
+ganada,Comedia,1,0.0256
+ganada,Historia,1,0.0256
