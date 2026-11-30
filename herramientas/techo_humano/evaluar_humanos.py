@@ -120,14 +120,14 @@ def main():
     anot = {}
     for ruta in args.respuestas:
         r = pd.read_csv(ruta)
-        faltan = [g for g in GENEROS if g not in r.columns]
-        if faltan:
-            raise SystemExit(f"{ruta} no trae los 17 géneros (¿versión vieja del etiquetado?). Faltan: {faltan}")
         cobertura = r["codigo"].nunique() / len(clave)
         if cobertura < args.min_cobertura:
             print(f"Se deja fuera {ruta}: respondió {r['codigo'].nunique()} de {len(clave)} carteles "
                   f"({cobertura:.0%} < --min-cobertura {args.min_cobertura:.0%}).")
             continue
+        faltan = [g for g in GENEROS if g not in r.columns]
+        if faltan:
+            raise SystemExit(f"{ruta} no trae los 17 géneros (¿versión vieja del etiquetado?). Faltan: {faltan}")
         anot[str(r["anotador"].iloc[0])] = r.set_index("codigo")
     if not anot:
         raise SystemExit("Ningún anotador cubre la muestra: baja --min-cobertura.")

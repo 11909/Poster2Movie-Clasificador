@@ -137,6 +137,10 @@ def test_evaluar_humanos_con_mayoria_varios_modelos_y_por_acuerdo(entorno):
     rng = np.random.default_rng(3)
     rutas_resp = [respuestas_falsas(entorno, clave, n, 0.1, rng) for n in ("Ana", "Luis", "Eva")]
     rutas_resp.append(respuestas_falsas(entorno, clave, "Parcial", 0.1, rng, n=5))   # se deja fuera
+    vieja = pd.DataFrame({"codigo": clave["codigo"].head(4), "anotador": "Viejo", "Misterio": 0, "Crimen": 1,
+                          "Fantasia": 0, "Historia": 0, "ninguno": 0, "reconozco": 0})
+    vieja.to_csv(entorno / "respuestas_Viejo.csv", index=False)   # formato viejo (solo débiles) y a medias
+    rutas_resp.append(entorno / "respuestas_Viejo.csv")
     modelos = entorno / "modelos"
     modelos.mkdir()
     for nombre in ("m1", "m2"):
@@ -152,7 +156,7 @@ def test_evaluar_humanos_con_mayoria_varios_modelos_y_por_acuerdo(entorno):
     assert "Se deja fuera" in r.stdout
     resumen = pd.read_csv(salida / "resumen.csv", index_col=0)
     assert {"Ana", "Luis", "Eva", "consenso", "mayoria", "m1", "m2"} <= set(resumen.index)
-    assert "Parcial" not in resumen.index
+    assert "Parcial" not in resumen.index and "Viejo" not in resumen.index
     acuerdo = pd.read_csv(salida / "por_acuerdo.csv")
     assert {"m1", "m2", "consenso", "mayoria"} <= set(acuerdo.columns)
     assert set(acuerdo["humanos_que_lo_marcan"]) <= {0, 1, 2, 3}
