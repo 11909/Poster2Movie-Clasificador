@@ -27,7 +27,7 @@ def entorno(tmp_path, monkeypatch):
     marcas[np.arange(N), (x @ pesos).argmax(axis=1)] = True
     generos = [[g for g, m in zip(config.GENEROS, fila) if m] for fila in marcas]
     split = np.array(["train"] * (N * 8 // 10) + ["val"] * (N // 10) + ["test"] * (N // 10))
-    pd.DataFrame({"id": ids, "generos": generos, "split": split}).to_parquet(datos_dir / "metadata.parquet")
+    pd.DataFrame({"id": ids, "generos": generos, "split": split, "fuente": "base"}).to_parquet(datos_dir / "metadata.parquet")
     np.savez(datos_dir / "embeddings_clip_b32.npz", ids=ids, vectores=x)  # el alias de la base
     (salidas_dir / "vectores").mkdir(parents=True)
     otro = (x[:, :16] + rng.normal(scale=0.5, size=(N, 16))).astype(np.float32)

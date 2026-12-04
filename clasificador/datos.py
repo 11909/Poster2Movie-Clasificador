@@ -29,6 +29,8 @@ def cargar_split_por_archivo(split: str, vectores: list[str] | str) -> tuple[dic
         tablas[nombre] = ({int(i): n for n, i in enumerate(ids)}, x)
 
     meta = datos.metadata(split)
+    if split == "test" and "fuente" in meta.columns:
+        meta = meta[meta["fuente"] == "base"]
     comunes = set(meta["id"])
     for fila_de, _ in tablas.values():
         comunes &= fila_de.keys()
